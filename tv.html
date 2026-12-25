@@ -1,0 +1,1535 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Quiz Night TV</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{height:100%;margin:0;overflow:hidden}
+.tv-screen{height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;padding:2vh 4vw;overflow:hidden}
+.tv-lobby h1{margin:0 0 .4vh;font-size:clamp(28px,4vw,50px)}
+.cfg-pill{display:inline-block;padding:5px 16px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#cbd5e1;font:700 clamp(12px,1.3vw,18px)/1.25 system-ui,-apple-system,Segoe UI,sans-serif}
+.lob-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:2.5vw;max-width:1180px;width:100%;margin:1vh auto;flex:1;min-height:0;align-items:stretch}
+.lob-card{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);border-radius:24px;padding:1.8vh 2vw;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;box-shadow:0 16px 36px rgba(0,0,0,.32)}
+.lob-card .code{font-size:clamp(36px,5vw,74px);margin:.5vh 0 1.2vh;padding:4px 24px 4px 30px}
+.lob-url{word-break:break-all;font-size:clamp(12px,1.3vw,19px);color:#94a3b8;margin:.8vh 0 0}
+.lob-card .chips{margin:.8vh 0 0;overflow-y:auto;max-height:24vh}
+.lob-card .chip{padding:7px 14px;font-size:clamp(14px,1.6vw,21px)}
+.tv-res{height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;padding:1.8vh 4vw;overflow:hidden}
+.tv-res .top,.tv-screen .top{margin:0;flex-shrink:0}
+.tv-res .bar,.tv-screen .bar{margin:.6vh 0;flex-shrink:0}
+.tv-res .q{font-size:clamp(17px,2vw,28px);margin:.3vh 0;line-height:1.25;flex-shrink:0}
+.tv-res .tiles{gap:.9vh;margin:.4vh 0;flex-shrink:0}
+.tv-res .tile{padding:.9vh 1.4vw;min-height:0;font-size:clamp(15px,1.7vw,23px)}
+.tv-res .board{margin-top:.4vh;display:flex;flex-direction:column;gap:.45vh;flex:1;min-height:0;justify-content:center}
+.tv-res .board.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.5vh 1.5vw;align-content:center}
+.tv-res .row{padding:.55vh 1.4vw;margin:0;font-size:clamp(14px,1.8vw,23px)}
+.bar i{width:100%!important;transform-origin:left center;transition:background .35s ease,box-shadow .35s ease;will-change:transform}
+.bar i.low{background:linear-gradient(90deg,#f59e0b,#ef4444);box-shadow:0 0 18px rgba(239,68,68,.85)}
+.streak{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:rgba(245,158,11,.22);color:#fbbf24;font-size:.75em;font-weight:800;vertical-align:middle}
+.banner-2x{display:inline-block;padding:5px 16px;border-radius:999px;background:rgba(245,158,11,.22);border:2px solid #f59e0b;color:#fde68a;font:800 clamp(13px,1.5vw,20px)/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.03em;margin:0 5px 6px}
+.banner-blixt{display:inline-block;padding:5px 16px;border-radius:999px;background:rgba(236,72,153,.22);border:2px solid #ec4899;color:#fbcfe8;font:800 clamp(13px,1.5vw,20px)/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.03em;margin:0 5px 6px}
+.banner-est{display:inline-block;padding:5px 16px;border-radius:999px;background:rgba(16,185,129,.22);border:2px solid #10b981;color:#a7f3d0;font:800 clamp(13px,1.5vw,20px)/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.03em;margin:0 5px 6px}
+.fast-pill{display:inline-block;padding:4px 14px;border-radius:999px;background:rgba(56,189,248,.18);border:1.5px solid #38bdf8;color:#bae6fd;font:800 clamp(13px,1.5vw,20px)/1.2 system-ui,-apple-system,Segoe UI,sans-serif;margin:.2vh auto}
+.fact-box{max-width:960px;margin:.4vh auto;padding:1vh 1.6vw;border-radius:14px;background:rgba(56,189,248,.12);border:1.5px solid rgba(56,189,248,.4);color:#e0f2fe;font:600 clamp(14px,1.55vw,21px)/1.35 system-ui,-apple-system,Segoe UI,sans-serif;text-align:center;flex-shrink:0}
+.q-img-wrap{width:min(520px,78vw);height:25vh;margin:.6vh auto;border-radius:18px;overflow:hidden;border:2px solid rgba(255,255,255,.18);background:#0f172a;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.q-img-wrap img{width:100%;height:100%;object-fit:cover;will-change:filter,transform}
+.est-ans{font-size:clamp(34px,5vw,68px);font-weight:900;color:#34d399;text-align:center;margin:.4vh 0}
+.nline-wrap{max-width:940px;width:100%;margin:1.2vh auto .8vh;padding:2.8vh 3vw 1.6vh;position:relative;flex-shrink:0}
+.nline{height:6px;border-radius:999px;background:rgba(255,255,255,.22);position:relative}
+.nl-pin{position:absolute;top:-22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font:800 clamp(12px,1.3vw,17px)/1.1 system-ui,-apple-system,Segoe UI,sans-serif;white-space:nowrap}
+.nl-pin.ok{top:10px;color:#34d399}
+.nl-dot{width:12px;height:12px;border-radius:50%;background:#38bdf8;border:2px solid #0f172a;margin-top:2px}
+.nl-pin.ok .nl-dot{background:#34d399;margin-top:0;margin-bottom:2px}
+.inter-card{max-width:760px;margin:auto;padding:3vh 3vw;border-radius:26px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.15);text-align:center}
+.pause-overlay{position:fixed;inset:0;z-index:85;background:rgba(7,11,20,.82);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.snd-btn{position:fixed;bottom:14px;right:16px;z-index:99;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(20,24,33,.85);color:#fff;font:700 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+.snd-btn.warn{border-color:#f59e0b;color:#fde68a}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.rx-fly{position:absolute;bottom:6vh;padding:8px 16px;border-radius:999px;background:rgba(15,23,42,.9);border:1.5px solid rgba(255,255,255,.25);color:#fff;font:800 clamp(18px,2.2vw,28px)/1.2 system-ui,-apple-system,Segoe UI,sans-serif;white-space:nowrap;animation:rxUp 2.6s ease-out forwards}
+@keyframes rxUp{0%{opacity:0;transform:translateY(20px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.05)}80%{opacity:1;transform:translateY(-190px) scale(1)}100%{opacity:0;transform:translateY(-240px) scale(.9)}}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:1.8vw;max-width:860px;margin:1vh auto;padding:0 2vw}
+.pod{flex:1;max-width:250px;display:flex;flex-direction:column;align-items:center;animation:podRise .6s cubic-bezier(.2,.9,.3,1.1) backwards}
+.pod.p2{animation-delay:.15s}.pod.p3{animation-delay:.3s}
+@keyframes podRise{0%{opacity:0;transform:translateY(40px) scale(.9)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.pod-av{font-size:clamp(32px,4.2vw,54px);line-height:1.1}
+.pod-nm{font-weight:900;font-size:clamp(16px,2vw,25px);margin:4px 0 2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod-sc{font-weight:800;font-size:clamp(14px,1.6vw,20px);color:#94a3b8;margin-bottom:6px}
+.pod-blk{width:100%;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(22px,3vw,40px);color:#0f172a;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.pod.p1 .pod-blk{height:14vh;background:linear-gradient(180deg,#fde047,#f59e0b)}
+.pod.p2 .pod-blk{height:10.5vh;background:linear-gradient(180deg,#e2e8f0,#94a3b8)}
+.pod.p3 .pod-blk{height:8vh;background:linear-gradient(180deg,#fdba74,#d97706)}
+.awards{display:flex;flex-wrap:wrap;gap:.8vw;justify-content:center;max-width:960px;margin:.8vh auto}
+.award{padding:7px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);font-size:clamp(13px,1.5vw,19px);font-weight:800}
+.conf{position:fixed;top:-20px;width:11px;height:18px;border-radius:3px;z-index:88;pointer-events:none;animation:confFall linear forwards}
+@keyframes confFall{0%{transform:translateY(0) rotate(0deg);opacity:1}85%{opacity:1}100%{transform:translateY(108vh) rotate(720deg);opacity:0}}
+
+.netb{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99;padding:8px 18px;border-radius:999px;background:rgba(245,158,11,.92);color:#1c1300;font:800 clamp(13px,1.4vw,18px)/1.2 system-ui,sans-serif;display:none}
+</style>
+<script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+</head><body><div id="app"></div><div id="fx"></div><div id="netb" class="netb"></div><button id="snd" class="snd-btn warn">🔇 Click for sound</button>
+<script>
+/* ===== Paste your Google Sheets CSV publish URL here (File -> Share -> Publish to web -> CSV) ===== */
+const SHEET_CSV_URL='';
+/* =================================================================================================== */
+
+const I18N={
+  en:{
+    title:'🎉 Quiz Night',creating:'Creating game…',errTitle:'Something went wrong',
+    netErr:'Could not reach the game server. Check your internet connection and reload.',
+    initErr:'Could not start the game: ',
+    scanQr:'Scan the QR code with your phone',gameCode:'Game code',
+    playersInLobby:n=>`Players in lobby (${n})`,waitingPlayers:'Waiting for players…',
+    hostBadge:'★ = host, who starts the game from their phone',noHost:'No host yet',
+    topic:'Topic',questionsUnit:'questions',secUnit:'s',sheetBadge:n=>` · 📊 Sheet (${n} questions)`,
+    modEst:'🎯 Closest',modImg:'🖼️ Photos',modHalf:'🔄 Halftime',modWager:'💰 Wager 2×',
+    qNum:(i,n)=>`Question ${i+1} of ${n}`,nextQIn:s=>`Next question in ${s} s`,finalIn:s=>`Final results in ${s} s`,
+    blitzBanner:'⚡ BLITZ QUESTION – 10 SECONDS!',estBanner:'🎯 CLOSEST WINS!',last2xBanner:'🔥 FINAL QUESTION – DOUBLE POINTS!',
+    ansCount:(a,p)=>`${a} of ${p} answered`,rightAns:'Correct answer: ',
+    fastestLbl:'Fastest',closestLbl:'Closest',
+    pausedTitle:'GAME PAUSED',pausedSub:'Waiting for the host to resume…',
+    halftime:'🔄 Halftime',underdogPick:'Underdog’s Pick!',
+    underdogDesc:name=>`<b>${name}</b> is in last place and choosing the topic for the next question on their phone!`,
+    chosenTopic:t=>`Chosen topic: ${t}!`,contIn:s=>`Continuing in ${s} s`,
+    finalQ:'💰 Final Question',doubleOrNothing:'Double or Nothing!',
+    finalTopicIs:'The topic for the final question is:',
+    wagerPrompt:'Choose on your phone: <b>Play safe (1×)</b> or <b>Wager (2× points, −500 if wrong)</b>',
+    wagerCount:(r,p)=>`${r} of ${p} chosen`,finalResults:'🏆 Final Results',
+    awFast:(n,s)=>`⚡ Fastest thumb: ${n} (${s} s)`,
+    awAcc:(n,c,tot)=>`🎯 Sharpest: ${n} (${c}/${tot})`,
+    awStreak:(n,st)=>`🔥 Longest streak: ${n} (${st} in a row)`,
+    sndOn:'🔊 Sound on',sndMuted:'🔇 Sound off',sndClick:'🔇 Click for sound',reconnecting:'⚠️ Connection lost – reconnecting…',
+    cats:{"all":"Mixed","pop":"Film & TV","musik":"Music & hits","mat":"Food & drink","geografi":"Travel & the world","sverige":"Around Sweden","sport":"Sports & games","retro":"Remember when?","natur":"Wildlife & nature","kultur":"Books & culture","allman":"Everyday curiosities","custom":"✏️ Custom"}
+  },
+  sv:{
+    title:'🎉 Quizkväll',creating:'Skapar spel…',errTitle:'Något gick fel',
+    netErr:'Kunde inte nå spelservern. Kontrollera internetanslutningen och ladda om.',
+    initErr:'Kunde inte starta spelet: ',
+    scanQr:'Skanna QR-koden med mobilen',gameCode:'Spelkod',
+    playersInLobby:n=>`Spelare i lobbyn (${n})`,waitingPlayers:'Väntar på spelare…',
+    hostBadge:'★ = spelledare, som startar spelet från sin mobil',noHost:'Ingen spelledare ännu',
+    topic:'Tema',questionsUnit:'frågor',secUnit:'s',sheetBadge:n=>` · 📊 Kalkylark (${n} frågor)`,
+    modEst:'🎯 Närmast',modImg:'🖼️ Bilder',modHalf:'🔄 Halvtid',modWager:'💰 Satsa 2×',
+    qNum:(i,n)=>`Fråga ${i+1} av ${n}`,nextQIn:s=>`Nästa fråga om ${s} s`,finalIn:s=>`Slutresultat om ${s} s`,
+    blitzBanner:'⚡ BLIXTFRÅGA – 10 SEKUNDER!',estBanner:'🎯 NÄRMAST VINNER!',last2xBanner:'🔥 SISTA FRÅGAN – DUBBLA POÄNG!',
+    ansCount:(a,p)=>`${a} av ${p} har svarat`,rightAns:'Rätt svar: ',
+    fastestLbl:'Snabbast',closestLbl:'Närmast',
+    pausedTitle:'SPELET ÄR PAUSAT',pausedSub:'Väntar på att spelledaren fortsätter…',
+    halftime:'🔄 Halvtid',underdogPick:'Jumbons val!',
+    underdogDesc:name=>`<b>${name}</b> ligger sist och väljer kategori för nästa fråga på sin mobil!`,
+    chosenTopic:t=>`Vald kategori: ${t}!`,contIn:s=>`Fortsätter om ${s} s`,
+    finalQ:'💰 Sista frågan',doubleOrNothing:'Dubbelt eller inget!',
+    finalTopicIs:'Kategorin på sista frågan är:',
+    wagerPrompt:'Välj i mobilen: <b>Spela säkert (1×)</b> eller <b>Satsa (2× poäng, −500 vid fel)</b>',
+    wagerCount:(r,p)=>`${r} av ${p} har valt`,finalResults:'🏆 Slutresultat',
+    awFast:(n,s)=>`⚡ Snabbaste tummen: ${n} (${s} s)`,
+    awAcc:(n,c,tot)=>`🎯 Pricksäker: ${n} (${c}/${tot})`,
+    awStreak:(n,st)=>`🔥 Längsta sviten: ${n} (${st} i rad)`,
+    sndOn:'🔊 Ljud på',sndMuted:'🔇 Ljud av',sndClick:'🔇 Klicka för ljud',reconnecting:'⚠️ Tappade kontakten – återansluter…',
+    cats:{"all":"Blandat","pop":"Film & tv","musik":"Musik & hits","mat":"Mat & dryck","geografi":"Resor & världen","sverige":"Sverige runt","sport":"Sport & spel","retro":"Minns du?","natur":"Djur & natur","kultur":"Böcker & kultur","allman":"Vardagsmix","custom":"✏️ Egna frågor"}
+  }
+};
+
+const SYMS=['▲','◆','●','■'];
+
+const BUILTIN_Q=[
+{"cat":"pop","type":"mc","group":"pop0","q":{"sv":"Vem tillbringar större delen av Cast Away med en volleyboll som sällskap?","en":"Who spends much of Cast Away with a volleyball for company?"},"o":{"sv":["Tom Hanks","Matt Damon","Brad Pitt","Leonardo DiCaprio"],"en":["Tom Hanks","Matt Damon","Brad Pitt","Leonardo DiCaprio"]},"c":0},
+{"cat":"pop","type":"mc","group":"pop0","q":{"sv":"Vem spelar astronauten som odlar potatis i The Martian?","en":"Who plays the astronaut growing potatoes in The Martian?"},"o":{"sv":["Tom Hanks","Matt Damon","Brad Pitt","Leonardo DiCaprio"],"en":["Tom Hanks","Matt Damon","Brad Pitt","Leonardo DiCaprio"]},"c":1},
+{"cat":"pop","type":"mc","group":"pop0","q":{"sv":"Vem spelar tvålförsäljaren Tyler Durden i Fight Club?","en":"Who plays soap salesman Tyler Durden in Fight Club?"},"o":{"sv":["Tom Hanks","Matt Damon","Brad Pitt","Leonardo DiCaprio"],"en":["Tom Hanks","Matt Damon","Brad Pitt","Leonardo DiCaprio"]},"c":2},
+{"cat":"pop","type":"mc","group":"pop0","q":{"sv":"Vem spelar mannen som tar sig in i drömmar i Inception?","en":"Who plays the dream infiltrator in Inception?"},"o":{"sv":["Tom Hanks","Matt Damon","Brad Pitt","Leonardo DiCaprio"],"en":["Tom Hanks","Matt Damon","Brad Pitt","Leonardo DiCaprio"]},"c":3},
+{"cat":"pop","type":"mc","group":"pop1","q":{"sv":"Du beställer kaffe av Rachel på Central Perk. Vilken serie har du hamnat i?","en":"Rachel serves you coffee at Central Perk. Which show are you in?"},"o":{"sv":["Vänner","Seinfeld","How I Met Your Mother","The Big Bang Theory"],"en":["Friends","Seinfeld","How I Met Your Mother","The Big Bang Theory"]},"c":0},
+{"cat":"pop","type":"mc","group":"pop1","q":{"sv":"I vilken serie hänger gänget på Monk’s Café?","en":"In which show does the gang hang out at Monk’s Café?"},"o":{"sv":["Vänner","Seinfeld","How I Met Your Mother","The Big Bang Theory"],"en":["Friends","Seinfeld","How I Met Your Mother","The Big Bang Theory"]},"c":1},
+{"cat":"pop","type":"mc","group":"pop1","q":{"sv":"I vilken serie ligger baren MacLaren’s?","en":"In which show is MacLaren’s Pub a regular haunt?"},"o":{"sv":["Vänner","Seinfeld","How I Met Your Mother","The Big Bang Theory"],"en":["Friends","Seinfeld","How I Met Your Mother","The Big Bang Theory"]},"c":2},
+{"cat":"pop","type":"mc","group":"pop1","q":{"sv":"I vilken serie jobbar Penny på Cheesecake Factory?","en":"In which show does Penny work at the Cheesecake Factory?"},"o":{"sv":["Vänner","Seinfeld","How I Met Your Mother","The Big Bang Theory"],"en":["Friends","Seinfeld","How I Met Your Mother","The Big Bang Theory"]},"c":3},
+{"cat":"pop","type":"mc","group":"pop2","q":{"sv":"Vilken film har en diamant som kallas Havets hjärta?","en":"Which film features a diamond called the Heart of the Ocean?"},"o":{"sv":["Titanic","Pretty Woman","Notting Hill","Love Actually"],"en":["Titanic","Pretty Woman","Notting Hill","Love Actually"]},"c":0},
+{"cat":"pop","type":"mc","group":"pop2","q":{"sv":"Vilken film utspelar sig delvis på Beverly Wilshire Hotel?","en":"Which film is partly set at the Beverly Wilshire Hotel?"},"o":{"sv":["Titanic","Pretty Woman","Notting Hill","Love Actually"],"en":["Titanic","Pretty Woman","Notting Hill","Love Actually"]},"c":1},
+{"cat":"pop","type":"mc","group":"pop2","q":{"sv":"Vilken film börjar med en bokhandlare som säljer reseböcker?","en":"Which film features a bookseller specialising in travel books?"},"o":{"sv":["Titanic","Pretty Woman","Notting Hill","Love Actually"],"en":["Titanic","Pretty Woman","Notting Hill","Love Actually"]},"c":2},
+{"cat":"pop","type":"mc","group":"pop2","q":{"sv":"I vilken film dansar Hugh Grant genom Downing Street till Jump?","en":"In which film does Hugh Grant dance through Downing Street to Jump?"},"o":{"sv":["Titanic","Pretty Woman","Notting Hill","Love Actually"],"en":["Titanic","Pretty Woman","Notting Hill","Love Actually"]},"c":3},
+{"cat":"pop","type":"mc","group":"pop3","q":{"sv":"Vem regisserade både Hajen och Jurassic Park?","en":"Who directed both Jaws and Jurassic Park?"},"o":{"sv":["Steven Spielberg","James Cameron","Ridley Scott","Christopher Nolan"],"en":["Steven Spielberg","James Cameron","Ridley Scott","Christopher Nolan"]},"c":0},
+{"cat":"pop","type":"mc","group":"pop3","q":{"sv":"Vem regisserade både Aliens och Titanic?","en":"Who directed both Aliens and Titanic?"},"o":{"sv":["Steven Spielberg","James Cameron","Ridley Scott","Christopher Nolan"],"en":["Steven Spielberg","James Cameron","Ridley Scott","Christopher Nolan"]},"c":1},
+{"cat":"pop","type":"mc","group":"pop3","q":{"sv":"Vem regisserade både Alien och Gladiator?","en":"Who directed both Alien and Gladiator?"},"o":{"sv":["Steven Spielberg","James Cameron","Ridley Scott","Christopher Nolan"],"en":["Steven Spielberg","James Cameron","Ridley Scott","Christopher Nolan"]},"c":2},
+{"cat":"pop","type":"mc","group":"pop3","q":{"sv":"Vem regisserade både Interstellar och Oppenheimer?","en":"Who directed both Interstellar and Oppenheimer?"},"o":{"sv":["Steven Spielberg","James Cameron","Ridley Scott","Christopher Nolan"],"en":["Steven Spielberg","James Cameron","Ridley Scott","Christopher Nolan"]},"c":3},
+{"cat":"pop","type":"mc","group":"pop4","q":{"sv":"I vilken stad utspelar sig större delen av The Bear?","en":"Which city is the main setting of The Bear?"},"o":{"sv":["Chicago","New York","Seattle","Boston"],"en":["Chicago","New York","Seattle","Boston"]},"c":0},
+{"cat":"pop","type":"mc","group":"pop4","q":{"sv":"I vilken stad utspelar sig större delen av Sex and the City?","en":"Which city is the main setting of Sex and the City?"},"o":{"sv":["Chicago","New York","Seattle","Boston"],"en":["Chicago","New York","Seattle","Boston"]},"c":1},
+{"cat":"pop","type":"mc","group":"pop4","q":{"sv":"I vilken stad utspelar sig större delen av Frasier på 90-talet?","en":"Which city is the main setting of the original Frasier?"},"o":{"sv":["Chicago","New York","Seattle","Boston"],"en":["Chicago","New York","Seattle","Boston"]},"c":2},
+{"cat":"pop","type":"mc","group":"pop4","q":{"sv":"I vilken stad utspelar sig större delen av Cheers?","en":"Which city is the main setting of Cheers?"},"o":{"sv":["Chicago","New York","Seattle","Boston"],"en":["Chicago","New York","Seattle","Boston"]},"c":3},
+{"cat":"pop","type":"mc","group":"pop5","q":{"sv":"Vem spelar chefen Miranda i Djävulen bär Prada?","en":"Who plays Miranda in The Devil Wears Prada?"},"o":{"sv":["Meryl Streep","Julia Roberts","Sandra Bullock","Nicole Kidman"],"en":["Meryl Streep","Julia Roberts","Sandra Bullock","Nicole Kidman"]},"c":0},
+{"cat":"pop","type":"mc","group":"pop5","q":{"sv":"Vem spelar huvudrollen i Erin Brockovich?","en":"Who plays the title role in Erin Brockovich?"},"o":{"sv":["Meryl Streep","Julia Roberts","Sandra Bullock","Nicole Kidman"],"en":["Meryl Streep","Julia Roberts","Sandra Bullock","Nicole Kidman"]},"c":1},
+{"cat":"pop","type":"mc","group":"pop5","q":{"sv":"Vem spelar en bussförare mot sin vilja i Speed?","en":"Who plays a reluctant bus driver in Speed?"},"o":{"sv":["Meryl Streep","Julia Roberts","Sandra Bullock","Nicole Kidman"],"en":["Meryl Streep","Julia Roberts","Sandra Bullock","Nicole Kidman"]},"c":2},
+{"cat":"pop","type":"mc","group":"pop5","q":{"sv":"Vem spelar Satine i Moulin Rouge!?","en":"Who plays Satine in Moulin Rouge!?"},"o":{"sv":["Meryl Streep","Julia Roberts","Sandra Bullock","Nicole Kidman"],"en":["Meryl Streep","Julia Roberts","Sandra Bullock","Nicole Kidman"]},"c":3},
+{"cat":"pop","type":"mc","group":"pop6","q":{"sv":"I vilken film möter vi surikaten Timon?","en":"In which film do we meet Timon the meerkat?"},"o":{"sv":["Lejonkungen","Djungelboken","Hitta Nemo","Zootropolis"],"en":["The Lion King","The Jungle Book","Finding Nemo","Zootopia"]},"c":0},
+{"cat":"pop","type":"mc","group":"pop6","q":{"sv":"I vilken film möter vi pantern Bagheera?","en":"In which film do we meet Bagheera the panther?"},"o":{"sv":["Lejonkungen","Djungelboken","Hitta Nemo","Zootropolis"],"en":["The Lion King","The Jungle Book","Finding Nemo","Zootopia"]},"c":1},
+{"cat":"pop","type":"mc","group":"pop6","q":{"sv":"I vilken film möter vi sköldpaddan Crush?","en":"In which film do we meet Crush the sea turtle?"},"o":{"sv":["Lejonkungen","Djungelboken","Hitta Nemo","Zootropolis"],"en":["The Lion King","The Jungle Book","Finding Nemo","Zootopia"]},"c":2},
+{"cat":"pop","type":"mc","group":"pop6","q":{"sv":"I vilken film möter vi räven Nick Wilde?","en":"In which film do we meet Nick Wilde the fox?"},"o":{"sv":["Lejonkungen","Djungelboken","Hitta Nemo","Zootropolis"],"en":["The Lion King","The Jungle Book","Finding Nemo","Zootopia"]},"c":3},
+{"cat":"pop","type":"mc","group":"pop7","q":{"sv":"I vilken serie spelar Bryan Cranston kemilärare?","en":"In which series does Bryan Cranston play a chemistry teacher?"},"o":{"sv":["Breaking Bad","Mad Men","The Sopranos","House of Cards"],"en":["Breaking Bad","Mad Men","The Sopranos","House of Cards"]},"c":0},
+{"cat":"pop","type":"mc","group":"pop7","q":{"sv":"I vilken serie spelar Jon Hamm reklamman?","en":"In which series does Jon Hamm play an advertising executive?"},"o":{"sv":["Breaking Bad","Mad Men","The Sopranos","House of Cards"],"en":["Breaking Bad","Mad Men","The Sopranos","House of Cards"]},"c":1},
+{"cat":"pop","type":"mc","group":"pop7","q":{"sv":"I vilken serie går en maffiaboss i terapi hos dr Melfi?","en":"In which show does a mob boss see Dr Melfi for therapy?"},"o":{"sv":["Breaking Bad","Mad Men","The Sopranos","House of Cards"],"en":["Breaking Bad","Mad Men","The Sopranos","House of Cards"]},"c":2},
+{"cat":"pop","type":"mc","group":"pop7","q":{"sv":"I vilken serie spelar Robin Wright Claire Underwood?","en":"In which series does Robin Wright play Claire Underwood?"},"o":{"sv":["Breaking Bad","Mad Men","The Sopranos","House of Cards"],"en":["Breaking Bad","Mad Men","The Sopranos","House of Cards"]},"c":3},
+{"cat":"pop","type":"mc","group":"pop8","q":{"sv":"Vem spelade Bond i GoldenEye?","en":"Who played Bond in GoldenEye?"},"o":{"sv":["Pierce Brosnan","Daniel Craig","Roger Moore","Sean Connery"],"en":["Pierce Brosnan","Daniel Craig","Roger Moore","Sean Connery"]},"c":0},
+{"cat":"pop","type":"mc","group":"pop8","q":{"sv":"Vem spelade Bond i Skyfall?","en":"Who played Bond in Skyfall?"},"o":{"sv":["Pierce Brosnan","Daniel Craig","Roger Moore","Sean Connery"],"en":["Pierce Brosnan","Daniel Craig","Roger Moore","Sean Connery"]},"c":1},
+{"cat":"pop","type":"mc","group":"pop8","q":{"sv":"Vem spelade Bond i Älskade spion?","en":"Who played Bond in The Spy Who Loved Me?"},"o":{"sv":["Pierce Brosnan","Daniel Craig","Roger Moore","Sean Connery"],"en":["Pierce Brosnan","Daniel Craig","Roger Moore","Sean Connery"]},"c":2},
+{"cat":"pop","type":"mc","group":"pop8","q":{"sv":"Vem spelade Bond i Goldfinger?","en":"Who played Bond in Goldfinger?"},"o":{"sv":["Pierce Brosnan","Daniel Craig","Roger Moore","Sean Connery"],"en":["Pierce Brosnan","Daniel Craig","Roger Moore","Sean Connery"]},"c":3},
+{"cat":"pop","type":"mc","group":"pop9","q":{"sv":"Vilken filmserie förknippar du med planeten Tatooine?","en":"Which film series features the planet Tatooine?"},"o":{"sv":["Star Wars","Tillbaka till framtiden","Harry Potter","Sagan om ringen"],"en":["Star Wars","Back to the Future","Harry Potter","The Lord of the Rings"]},"c":0},
+{"cat":"pop","type":"mc","group":"pop9","q":{"sv":"Vilken filmserie förknippar du med staden Hill Valley?","en":"Which film series features the town of Hill Valley?"},"o":{"sv":["Star Wars","Tillbaka till framtiden","Harry Potter","Sagan om ringen"],"en":["Star Wars","Back to the Future","Harry Potter","The Lord of the Rings"]},"c":1},
+{"cat":"pop","type":"mc","group":"pop9","q":{"sv":"Vilken filmserie förknippar du med fängelset Azkaban?","en":"Which film series features Azkaban prison?"},"o":{"sv":["Star Wars","Tillbaka till framtiden","Harry Potter","Sagan om ringen"],"en":["Star Wars","Back to the Future","Harry Potter","The Lord of the Rings"]},"c":2},
+{"cat":"pop","type":"mc","group":"pop9","q":{"sv":"Vilken filmserie förknippar du med riket Gondor?","en":"Which film series features the realm of Gondor?"},"o":{"sv":["Star Wars","Tillbaka till framtiden","Harry Potter","Sagan om ringen"],"en":["Star Wars","Back to the Future","Harry Potter","The Lord of the Rings"]},"c":3},
+{"cat":"pop","type":"mc","group":"pop10","q":{"sv":"Vilket land kommer originalserien Borgen från?","en":"Where was the original Borgen series made?"},"o":{"sv":["Danmark","Spanien","Norge","Tyskland"],"en":["Denmark","Spain","Norway","Germany"]},"c":0},
+{"cat":"pop","type":"mc","group":"pop10","q":{"sv":"Vilket land kommer originalserien La casa de papel från?","en":"Where was the original Money Heist series made?"},"o":{"sv":["Danmark","Spanien","Norge","Tyskland"],"en":["Denmark","Spain","Norway","Germany"]},"c":1},
+{"cat":"pop","type":"mc","group":"pop10","q":{"sv":"Vilket land kommer originalserien Skam från?","en":"Where was the original Skam series made?"},"o":{"sv":["Danmark","Spanien","Norge","Tyskland"],"en":["Denmark","Spain","Norway","Germany"]},"c":2},
+{"cat":"pop","type":"mc","group":"pop10","q":{"sv":"Vilket land kommer originalserien Dark från?","en":"Where was the original Dark series made?"},"o":{"sv":["Danmark","Spanien","Norge","Tyskland"],"en":["Denmark","Spain","Norway","Germany"]},"c":3},
+{"cat":"pop","type":"blitz","q":{"sv":"Shrek har Mike Myers röst i det engelska originalet.","en":"Mike Myers voices Shrek in the original English film."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":0},
+{"cat":"pop","type":"blitz","q":{"sv":"Ross är kock i Vänner.","en":"Ross is a chef in Friends."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":1,"fact":{"sv":"Ross är paleontolog. Monica är kock.","en":"Ross is a palaeontologist. Monica is a chef."}},
+{"cat":"pop","type":"blitz","q":{"sv":"Det blå pillret tar Neo ur Matrix.","en":"The blue pill gets Neo out of the Matrix."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":1,"fact":{"sv":"Neo väljer det röda pillret.","en":"Neo chooses the red pill."}},
+{"cat":"pop","type":"est","q":{"sv":"Vilket år hade första Jurassic Park premiär?","en":"What year did the first Jurassic Park come out?"},"o":{"sv":["1993"],"en":["1993"]},"c":0,"tol":12},
+{"cat":"pop","type":"est","q":{"sv":"Hur många säsonger fick Vänner?","en":"How many seasons of Friends were made?"},"o":{"sv":["10"],"en":["10"]},"c":0,"tol":6},
+{"cat":"pop","type":"est","q":{"sv":"Hur många Oscar vann Titanic vid galan 1998?","en":"How many Oscars did Titanic win at the 1998 ceremony?"},"o":{"sv":["11"],"en":["11"]},"c":0,"tol":7},
+{"cat":"musik","type":"mc","group":"musik0","q":{"sv":"Vem slog igenom internationellt med …Baby One More Time?","en":"Who had an international breakthrough with …Baby One More Time?"},"o":{"sv":["Britney Spears","Christina Aguilera","Avril Lavigne","Lady Gaga"],"en":["Britney Spears","Christina Aguilera","Avril Lavigne","Lady Gaga"]},"c":0},
+{"cat":"musik","type":"mc","group":"musik0","q":{"sv":"Vem slog igenom internationellt med Genie in a Bottle?","en":"Who had an international breakthrough with Genie in a Bottle?"},"o":{"sv":["Britney Spears","Christina Aguilera","Avril Lavigne","Lady Gaga"],"en":["Britney Spears","Christina Aguilera","Avril Lavigne","Lady Gaga"]},"c":1},
+{"cat":"musik","type":"mc","group":"musik0","q":{"sv":"Vem slog igenom internationellt med Complicated?","en":"Who had an international breakthrough with Complicated?"},"o":{"sv":["Britney Spears","Christina Aguilera","Avril Lavigne","Lady Gaga"],"en":["Britney Spears","Christina Aguilera","Avril Lavigne","Lady Gaga"]},"c":2},
+{"cat":"musik","type":"mc","group":"musik0","q":{"sv":"Vem slog igenom internationellt med Just Dance?","en":"Who had an international breakthrough with Just Dance?"},"o":{"sv":["Britney Spears","Christina Aguilera","Avril Lavigne","Lady Gaga"],"en":["Britney Spears","Christina Aguilera","Avril Lavigne","Lady Gaga"]},"c":3},
+{"cat":"musik","type":"mc","group":"musik1","q":{"sv":"Vilket band hade Freddie Mercury som sångare?","en":"Which band featured Freddie Mercury on lead vocals?"},"o":{"sv":["Queen","Nirvana","U2","R.E.M."],"en":["Queen","Nirvana","U2","R.E.M."]},"c":0},
+{"cat":"musik","type":"mc","group":"musik1","q":{"sv":"Vilket band hade Kurt Cobain som sångare?","en":"Which band featured Kurt Cobain on lead vocals?"},"o":{"sv":["Queen","Nirvana","U2","R.E.M."],"en":["Queen","Nirvana","U2","R.E.M."]},"c":1},
+{"cat":"musik","type":"mc","group":"musik1","q":{"sv":"Vilket band slog igenom med Bono vid mikrofonen?","en":"Which band is fronted by Bono?"},"o":{"sv":["Queen","Nirvana","U2","R.E.M."],"en":["Queen","Nirvana","U2","R.E.M."]},"c":2},
+{"cat":"musik","type":"mc","group":"musik1","q":{"sv":"Vilket band hade Michael Stipe som sångare?","en":"Which band featured Michael Stipe on lead vocals?"},"o":{"sv":["Queen","Nirvana","U2","R.E.M."],"en":["Queen","Nirvana","U2","R.E.M."]},"c":3},
+{"cat":"musik","type":"mc","group":"musik2","q":{"sv":"Vem vann Eurovision med Euphoria?","en":"Who won Eurovision with Euphoria?"},"o":{"sv":["Loreen","Måns Zelmerlöw","Carola","Charlotte Nilsson"],"en":["Loreen","Måns Zelmerlöw","Carola","Charlotte Nilsson"]},"c":0},
+{"cat":"musik","type":"mc","group":"musik2","q":{"sv":"Vem vann Eurovision med Heroes?","en":"Who won Eurovision with Heroes?"},"o":{"sv":["Loreen","Måns Zelmerlöw","Carola","Charlotte Nilsson"],"en":["Loreen","Måns Zelmerlöw","Carola","Charlotte Nilsson"]},"c":1},
+{"cat":"musik","type":"mc","group":"musik2","q":{"sv":"Vem vann Eurovision med Fångad av en stormvind?","en":"Who won Eurovision with Fångad av en stormvind?"},"o":{"sv":["Loreen","Måns Zelmerlöw","Carola","Charlotte Nilsson"],"en":["Loreen","Måns Zelmerlöw","Carola","Charlotte Nilsson"]},"c":2},
+{"cat":"musik","type":"mc","group":"musik2","q":{"sv":"Vem vann Eurovision med Take Me to Your Heaven?","en":"Who won Eurovision with Take Me to Your Heaven?"},"o":{"sv":["Loreen","Måns Zelmerlöw","Carola","Charlotte Nilsson"],"en":["Loreen","Måns Zelmerlöw","Carola","Charlotte Nilsson"]},"c":3},
+{"cat":"musik","type":"mc","group":"musik3","q":{"sv":"Vilken duo gav oss The Look?","en":"Which duo recorded The Look?"},"o":{"sv":["Roxette","Wham!","Eurythmics","Pet Shop Boys"],"en":["Roxette","Wham!","Eurythmics","Pet Shop Boys"]},"c":0},
+{"cat":"musik","type":"mc","group":"musik3","q":{"sv":"Vilken duo gav oss Wake Me Up Before You Go-Go?","en":"Which duo recorded Wake Me Up Before You Go-Go?"},"o":{"sv":["Roxette","Wham!","Eurythmics","Pet Shop Boys"],"en":["Roxette","Wham!","Eurythmics","Pet Shop Boys"]},"c":1},
+{"cat":"musik","type":"mc","group":"musik3","q":{"sv":"Vilken duo bestod av Annie Lennox och Dave Stewart?","en":"Which duo was made up of Annie Lennox and Dave Stewart?"},"o":{"sv":["Roxette","Wham!","Eurythmics","Pet Shop Boys"],"en":["Roxette","Wham!","Eurythmics","Pet Shop Boys"]},"c":2},
+{"cat":"musik","type":"mc","group":"musik3","q":{"sv":"Vilken duo gav oss West End Girls?","en":"Which duo recorded West End Girls?"},"o":{"sv":["Roxette","Wham!","Eurythmics","Pet Shop Boys"],"en":["Roxette","Wham!","Eurythmics","Pet Shop Boys"]},"c":3},
+{"cat":"musik","type":"mc","group":"musik4","q":{"sv":"Vems album heter Like a Prayer?","en":"Who released the album Like a Prayer?"},"o":{"sv":["Madonna","Beyoncé","Adele","Taylor Swift"],"en":["Madonna","Beyoncé","Adele","Taylor Swift"]},"c":0},
+{"cat":"musik","type":"mc","group":"musik4","q":{"sv":"Vems album heter Lemonade?","en":"Who released the album Lemonade?"},"o":{"sv":["Madonna","Beyoncé","Adele","Taylor Swift"],"en":["Madonna","Beyoncé","Adele","Taylor Swift"]},"c":1},
+{"cat":"musik","type":"mc","group":"musik4","q":{"sv":"Vems album heter 21?","en":"Who released the album 21?"},"o":{"sv":["Madonna","Beyoncé","Adele","Taylor Swift"],"en":["Madonna","Beyoncé","Adele","Taylor Swift"]},"c":2},
+{"cat":"musik","type":"mc","group":"musik4","q":{"sv":"Vems album heter 1989?","en":"Who released the album 1989?"},"o":{"sv":["Madonna","Beyoncé","Adele","Taylor Swift"],"en":["Madonna","Beyoncé","Adele","Taylor Swift"]},"c":3},
+{"cat":"musik","type":"mc","group":"musik5","q":{"sv":"Vem sjöng ledmotivet till Bondfilmen Skyfall?","en":"Who sang the theme for the Bond film Skyfall?"},"o":{"sv":["Adele","Billie Eilish","Tina Turner","Madonna"],"en":["Adele","Billie Eilish","Tina Turner","Madonna"]},"c":0},
+{"cat":"musik","type":"mc","group":"musik5","q":{"sv":"Vem sjöng ledmotivet till Bondfilmen No Time to Die?","en":"Who sang the theme for the Bond film No Time to Die?"},"o":{"sv":["Adele","Billie Eilish","Tina Turner","Madonna"],"en":["Adele","Billie Eilish","Tina Turner","Madonna"]},"c":1},
+{"cat":"musik","type":"mc","group":"musik5","q":{"sv":"Vem sjöng ledmotivet till Bondfilmen GoldenEye?","en":"Who sang the theme for the Bond film GoldenEye?"},"o":{"sv":["Adele","Billie Eilish","Tina Turner","Madonna"],"en":["Adele","Billie Eilish","Tina Turner","Madonna"]},"c":2},
+{"cat":"musik","type":"mc","group":"musik5","q":{"sv":"Vem sjöng ledmotivet till Bondfilmen Die Another Day?","en":"Who sang the theme for the Bond film Die Another Day?"},"o":{"sv":["Adele","Billie Eilish","Tina Turner","Madonna"],"en":["Adele","Billie Eilish","Tina Turner","Madonna"]},"c":3},
+{"cat":"musik","type":"mc","group":"musik6","q":{"sv":"Vilken stad förknippas med The Beatles och klubben The Cavern?","en":"Which city is associated with The Beatles and the Cavern Club?"},"o":{"sv":["Liverpool","Seattle","Manchester","Memphis"],"en":["Liverpool","Seattle","Manchester","Memphis"]},"c":0},
+{"cat":"musik","type":"mc","group":"musik6","q":{"sv":"Vilken stad förknippas med grunge och bandet Pearl Jam?","en":"Which city is associated with grunge and the band Pearl Jam?"},"o":{"sv":["Liverpool","Seattle","Manchester","Memphis"],"en":["Liverpool","Seattle","Manchester","Memphis"]},"c":1},
+{"cat":"musik","type":"mc","group":"musik6","q":{"sv":"Vilken stad förknippas med bröderna Gallagher och Oasis?","en":"Which city is associated with the Gallagher brothers and Oasis?"},"o":{"sv":["Liverpool","Seattle","Manchester","Memphis"],"en":["Liverpool","Seattle","Manchester","Memphis"]},"c":2},
+{"cat":"musik","type":"mc","group":"musik6","q":{"sv":"Vilken stad förknippas med Elvis hem Graceland?","en":"Which city is associated with Elvis’s home Graceland?"},"o":{"sv":["Liverpool","Seattle","Manchester","Memphis"],"en":["Liverpool","Seattle","Manchester","Memphis"]},"c":3},
+{"cat":"musik","type":"mc","group":"musik7","q":{"sv":"Vem skrev De fyra årstiderna?","en":"Who composed The Four Seasons?"},"o":{"sv":["Vivaldi","Beethoven","Mozart","Tjajkovskij"],"en":["Vivaldi","Beethoven","Mozart","Tchaikovsky"]},"c":0},
+{"cat":"musik","type":"mc","group":"musik7","q":{"sv":"Vem skrev Für Elise?","en":"Who composed Für Elise?"},"o":{"sv":["Vivaldi","Beethoven","Mozart","Tjajkovskij"],"en":["Vivaldi","Beethoven","Mozart","Tchaikovsky"]},"c":1},
+{"cat":"musik","type":"mc","group":"musik7","q":{"sv":"Vem skrev operan Trollflöjten?","en":"Who composed the opera The Magic Flute?"},"o":{"sv":["Vivaldi","Beethoven","Mozart","Tjajkovskij"],"en":["Vivaldi","Beethoven","Mozart","Tchaikovsky"]},"c":2},
+{"cat":"musik","type":"mc","group":"musik7","q":{"sv":"Vem skrev baletten Svansjön?","en":"Who composed the ballet Swan Lake?"},"o":{"sv":["Vivaldi","Beethoven","Mozart","Tjajkovskij"],"en":["Vivaldi","Beethoven","Mozart","Tchaikovsky"]},"c":3},
+{"cat":"musik","type":"mc","group":"musik8","q":{"sv":"Vilket band släppte Viva la Vida?","en":"Which band released Viva la Vida?"},"o":{"sv":["Coldplay","Oasis","Radiohead","Blur"],"en":["Coldplay","Oasis","Radiohead","Blur"]},"c":0},
+{"cat":"musik","type":"mc","group":"musik8","q":{"sv":"Vilket band släppte Wonderwall?","en":"Which band released Wonderwall?"},"o":{"sv":["Coldplay","Oasis","Radiohead","Blur"],"en":["Coldplay","Oasis","Radiohead","Blur"]},"c":1},
+{"cat":"musik","type":"mc","group":"musik8","q":{"sv":"Vilket band släppte Creep?","en":"Which band released Creep?"},"o":{"sv":["Coldplay","Oasis","Radiohead","Blur"],"en":["Coldplay","Oasis","Radiohead","Blur"]},"c":2},
+{"cat":"musik","type":"mc","group":"musik8","q":{"sv":"Vilket band släppte Song 2?","en":"Which band released Song 2?"},"o":{"sv":["Coldplay","Oasis","Radiohead","Blur"],"en":["Coldplay","Oasis","Radiohead","Blur"]},"c":3},
+{"cat":"musik","type":"mc","group":"musik9","q":{"sv":"Vilken artist föddes som Reginald Dwight?","en":"Which artist was born Reginald Dwight?"},"o":{"sv":["Elton John","Freddie Mercury","David Bowie","Sting"],"en":["Elton John","Freddie Mercury","David Bowie","Sting"]},"c":0},
+{"cat":"musik","type":"mc","group":"musik9","q":{"sv":"Vilken artist föddes som Farrokh Bulsara?","en":"Which artist was born Farrokh Bulsara?"},"o":{"sv":["Elton John","Freddie Mercury","David Bowie","Sting"],"en":["Elton John","Freddie Mercury","David Bowie","Sting"]},"c":1},
+{"cat":"musik","type":"mc","group":"musik9","q":{"sv":"Vilken artist föddes som David Jones i Brixton?","en":"Which artist was born David Jones in Brixton?"},"o":{"sv":["Elton John","Freddie Mercury","David Bowie","Sting"],"en":["Elton John","Freddie Mercury","David Bowie","Sting"]},"c":2},
+{"cat":"musik","type":"mc","group":"musik9","q":{"sv":"Vilken artist föddes som Gordon Sumner?","en":"Which artist was born Gordon Sumner?"},"o":{"sv":["Elton John","Freddie Mercury","David Bowie","Sting"],"en":["Elton John","Freddie Mercury","David Bowie","Sting"]},"c":3},
+{"cat":"musik","type":"mc","group":"musik10","q":{"sv":"Vilken svensk artist ligger bakom Dancing on My Own?","en":"Which Swedish artist released Dancing on My Own?"},"o":{"sv":["Robyn","Zara Larsson","Tove Lo","Lykke Li"],"en":["Robyn","Zara Larsson","Tove Lo","Lykke Li"]},"c":0},
+{"cat":"musik","type":"mc","group":"musik10","q":{"sv":"Vilken svensk artist ligger bakom Lush Life?","en":"Which Swedish artist released Lush Life?"},"o":{"sv":["Robyn","Zara Larsson","Tove Lo","Lykke Li"],"en":["Robyn","Zara Larsson","Tove Lo","Lykke Li"]},"c":1},
+{"cat":"musik","type":"mc","group":"musik10","q":{"sv":"Vilken svensk artist ligger bakom Habits (Stay High)?","en":"Which Swedish artist released Habits (Stay High)?"},"o":{"sv":["Robyn","Zara Larsson","Tove Lo","Lykke Li"],"en":["Robyn","Zara Larsson","Tove Lo","Lykke Li"]},"c":2},
+{"cat":"musik","type":"mc","group":"musik10","q":{"sv":"Vilken svensk artist ligger bakom I Follow Rivers?","en":"Which Swedish artist released I Follow Rivers?"},"o":{"sv":["Robyn","Zara Larsson","Tove Lo","Lykke Li"],"en":["Robyn","Zara Larsson","Tove Lo","Lykke Li"]},"c":3},
+{"cat":"musik","type":"blitz","q":{"sv":"ABBA vann Eurovision i Brighton.","en":"ABBA won Eurovision in Brighton."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":0},
+{"cat":"musik","type":"blitz","q":{"sv":"Adele är född i USA.","en":"Adele was born in the US."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":1,"fact":{"sv":"Adele föddes i London.","en":"Adele was born in London."}},
+{"cat":"musik","type":"blitz","q":{"sv":"En vanlig basgitarr har färre strängar än en vanlig gitarr.","en":"A standard bass guitar has fewer strings than a standard guitar."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":0},
+{"cat":"musik","type":"est","q":{"sv":"Vilket år vann Waterloo Eurovision?","en":"What year did Waterloo win Eurovision?"},"o":{"sv":["1974"],"en":["1974"]},"c":0,"tol":12},
+{"cat":"musik","type":"est","q":{"sv":"Hur många tangenter har ett fullstort modernt piano?","en":"How many keys does a full-size modern piano have?"},"o":{"sv":["88"],"en":["88"]},"c":0,"tol":30},
+{"cat":"musik","type":"est","q":{"sv":"Vilket år kom Michael Jacksons album Thriller?","en":"What year did Michael Jackson’s album Thriller come out?"},"o":{"sv":["1982"],"en":["1982"]},"c":0,"tol":12},
+{"cat":"mat","type":"mc","group":"mat0","q":{"sv":"Vilken ost hör traditionellt hemma i tiramisu?","en":"Which cheese traditionally goes in tiramisu?"},"o":{"sv":["Mascarpone","Pecorino romano","Feta","Mozzarella"],"en":["Mascarpone","Pecorino romano","Feta","Mozzarella"]},"c":0},
+{"cat":"mat","type":"mc","group":"mat0","q":{"sv":"Vilken ost hör traditionellt hemma i cacio e pepe?","en":"Which cheese traditionally goes in cacio e pepe?"},"o":{"sv":["Mascarpone","Pecorino romano","Feta","Mozzarella"],"en":["Mascarpone","Pecorino romano","Feta","Mozzarella"]},"c":1},
+{"cat":"mat","type":"mc","group":"mat0","q":{"sv":"Vilken ost hör traditionellt hemma i grekisk bondsallad?","en":"Which cheese traditionally goes in Greek village salad?"},"o":{"sv":["Mascarpone","Pecorino romano","Feta","Mozzarella"],"en":["Mascarpone","Pecorino romano","Feta","Mozzarella"]},"c":2},
+{"cat":"mat","type":"mc","group":"mat0","q":{"sv":"Vilken ost hör traditionellt hemma i caprese?","en":"Which cheese traditionally goes in caprese?"},"o":{"sv":["Mascarpone","Pecorino romano","Feta","Mozzarella"],"en":["Mascarpone","Pecorino romano","Feta","Mozzarella"]},"c":3},
+{"cat":"mat","type":"mc","group":"mat1","q":{"sv":"Vilket land förknippar du med Limas ceviche?","en":"Which country is known for Lima-style ceviche?"},"o":{"sv":["Peru","Mexiko","Argentina","Brasilien"],"en":["Peru","Mexico","Argentina","Brazil"]},"c":0},
+{"cat":"mat","type":"mc","group":"mat1","q":{"sv":"Vilket land förknippar du med mole poblano?","en":"Which country is known for mole poblano?"},"o":{"sv":["Peru","Mexiko","Argentina","Brasilien"],"en":["Peru","Mexico","Argentina","Brazil"]},"c":1},
+{"cat":"mat","type":"mc","group":"mat1","q":{"sv":"Vilket land förknippar du med asado på pampas?","en":"Which country is known for asado on the Pampas?"},"o":{"sv":["Peru","Mexiko","Argentina","Brasilien"],"en":["Peru","Mexico","Argentina","Brazil"]},"c":2},
+{"cat":"mat","type":"mc","group":"mat1","q":{"sv":"Vilket land förknippar du med ostbrödet pão de queijo?","en":"Which country is known for the cheese bread pão de queijo?"},"o":{"sv":["Peru","Mexiko","Argentina","Brasilien"],"en":["Peru","Mexico","Argentina","Brazil"]},"c":3},
+{"cat":"mat","type":"mc","group":"mat2","q":{"sv":"Vad är spritbasen i en klassisk daiquiri?","en":"What is the base spirit of a classic daiquiri?"},"o":{"sv":["Rom","Gin","Tequila","Vodka"],"en":["Rum","Gin","Tequila","Vodka"]},"c":0},
+{"cat":"mat","type":"mc","group":"mat2","q":{"sv":"Du har citron, sockerlag och sodavatten. Vilken sprit saknas i en Tom Collins?","en":"You have lemon, syrup and soda water. Which spirit completes a Tom Collins?"},"o":{"sv":["Rom","Gin","Tequila","Vodka"],"en":["Rum","Gin","Tequila","Vodka"]},"c":1},
+{"cat":"mat","type":"mc","group":"mat2","q":{"sv":"Vad är spritbasen i en klassisk margarita?","en":"What is the base spirit of a classic margarita?"},"o":{"sv":["Rom","Gin","Tequila","Vodka"],"en":["Rum","Gin","Tequila","Vodka"]},"c":2},
+{"cat":"mat","type":"mc","group":"mat2","q":{"sv":"Vad är spritbasen i en klassisk Moscow mule?","en":"What is the base spirit of a classic Moscow mule?"},"o":{"sv":["Rom","Gin","Tequila","Vodka"],"en":["Rum","Gin","Tequila","Vodka"]},"c":3},
+{"cat":"mat","type":"mc","group":"mat3","q":{"sv":"Vilken råvara är basen i klassisk hummus?","en":"What is the base ingredient of classic hummus?"},"o":{"sv":["Kikärter","Aubergine","Avokado","Sesamfrön"],"en":["Chickpeas","Eggplant","Avocado","Sesame seeds"]},"c":0},
+{"cat":"mat","type":"mc","group":"mat3","q":{"sv":"Vilken råvara är basen i baba ganoush?","en":"What is the base ingredient of baba ganoush?"},"o":{"sv":["Kikärter","Aubergine","Avokado","Sesamfrön"],"en":["Chickpeas","Eggplant","Avocado","Sesame seeds"]},"c":1},
+{"cat":"mat","type":"mc","group":"mat3","q":{"sv":"Du mosar huvudingrediensen till guacamole. Vad ligger i skålen?","en":"You’re mashing the main ingredient for guacamole. What’s in the bowl?"},"o":{"sv":["Kikärter","Aubergine","Avokado","Sesamfrön"],"en":["Chickpeas","Eggplant","Avocado","Sesame seeds"]},"c":2},
+{"cat":"mat","type":"mc","group":"mat3","q":{"sv":"Vilken råvara är basen i tahini?","en":"What is the base ingredient of tahini?"},"o":{"sv":["Kikärter","Aubergine","Avokado","Sesamfrön"],"en":["Chickpeas","Eggplant","Avocado","Sesame seeds"]},"c":3},
+{"cat":"mat","type":"mc","group":"mat4","q":{"sv":"Vilken form har farfalle?","en":"What shape is farfalle?"},"o":{"sv":["Fjärilar","Små öron","Räfflade rör","Små risgryn"],"en":["Bow ties","Little ears","Ridged tubes","Rice grains"]},"c":0},
+{"cat":"mat","type":"mc","group":"mat4","q":{"sv":"Du beställer orecchiette i Bari. Vad liknar pastan?","en":"You order orecchiette in Bari. What does the pasta look like?"},"o":{"sv":["Fjärilar","Små öron","Räfflade rör","Små risgryn"],"en":["Bow ties","Little ears","Ridged tubes","Rice grains"]},"c":1},
+{"cat":"mat","type":"mc","group":"mat4","q":{"sv":"Vilken form har rigatoni?","en":"What shape is rigatoni?"},"o":{"sv":["Fjärilar","Små öron","Räfflade rör","Små risgryn"],"en":["Bow ties","Little ears","Ridged tubes","Rice grains"]},"c":2},
+{"cat":"mat","type":"mc","group":"mat4","q":{"sv":"Vilken form har orzo?","en":"What shape is orzo?"},"o":{"sv":["Fjärilar","Små öron","Räfflade rör","Små risgryn"],"en":["Bow ties","Little ears","Ridged tubes","Rice grains"]},"c":3},
+{"cat":"mat","type":"mc","group":"mat5","q":{"sv":"Vad ger lussekatter deras gula färg?","en":"What gives Swedish Lucia buns their yellow colour?"},"o":{"sv":["Saffran","Gurkmeja","Enbär","Kardemumma"],"en":["Saffron","Turmeric","Juniper","Cardamom"]},"c":0},
+{"cat":"mat","type":"mc","group":"mat5","q":{"sv":"Vad ger många currypulver deras gula färg?","en":"What gives many curry powders their yellow colour?"},"o":{"sv":["Saffran","Gurkmeja","Enbär","Kardemumma"],"en":["Saffron","Turmeric","Juniper","Cardamom"]},"c":1},
+{"cat":"mat","type":"mc","group":"mat5","q":{"sv":"Vad ger gin dess typiska smak?","en":"What gives gin its signature flavour?"},"o":{"sv":["Saffran","Gurkmeja","Enbär","Kardemumma"],"en":["Saffron","Turmeric","Juniper","Cardamom"]},"c":2},
+{"cat":"mat","type":"mc","group":"mat5","q":{"sv":"Vad ger finska pullabullar deras typiska kryddighet?","en":"What gives Finnish pulla buns their signature spicy flavour?"},"o":{"sv":["Saffran","Gurkmeja","Enbär","Kardemumma"],"en":["Saffron","Turmeric","Juniper","Cardamom"]},"c":3},
+{"cat":"mat","type":"mc","group":"mat6","q":{"sv":"Vilket land är känt för misosoppa?","en":"Which country is known for miso soup?"},"o":{"sv":["Japan","Korea","Vietnam","Thailand"],"en":["Japan","Korea","Vietnam","Thailand"]},"c":0},
+{"cat":"mat","type":"mc","group":"mat6","q":{"sv":"Vilket land är känt för fermenterad kimchi?","en":"Which country is known for fermented kimchi?"},"o":{"sv":["Japan","Korea","Vietnam","Thailand"],"en":["Japan","Korea","Vietnam","Thailand"]},"c":1},
+{"cat":"mat","type":"mc","group":"mat6","q":{"sv":"Vilket land är känt för nudelsoppan phở?","en":"Which country is known for the noodle soup phở?"},"o":{"sv":["Japan","Korea","Vietnam","Thailand"],"en":["Japan","Korea","Vietnam","Thailand"]},"c":2},
+{"cat":"mat","type":"mc","group":"mat6","q":{"sv":"Vilket land är känt för soppan tom yum?","en":"Which country is known for tom yum soup?"},"o":{"sv":["Japan","Korea","Vietnam","Thailand"],"en":["Japan","Korea","Vietnam","Thailand"]},"c":3},
+{"cat":"mat","type":"mc","group":"mat7","q":{"sv":"Vad får du om du beställer en americano?","en":"What do you get if you order an americano?"},"o":{"sv":["Espresso med vatten","Espresso med glass","Espresso med lite mjölkskum","En kortare espresso"],"en":["Espresso with water","Espresso with ice cream","Espresso with a dab of foam","A shorter espresso"]},"c":0},
+{"cat":"mat","type":"mc","group":"mat7","q":{"sv":"Du beställer en affogato efter maten. Vad får du?","en":"You order an affogato after dinner. What arrives?"},"o":{"sv":["Espresso med vatten","Espresso med glass","Espresso med lite mjölkskum","En kortare espresso"],"en":["Espresso with water","Espresso with ice cream","Espresso with a dab of foam","A shorter espresso"]},"c":1},
+{"cat":"mat","type":"mc","group":"mat7","q":{"sv":"Vad får du om du beställer en espresso macchiato?","en":"What do you get if you order an espresso macchiato?"},"o":{"sv":["Espresso med vatten","Espresso med glass","Espresso med lite mjölkskum","En kortare espresso"],"en":["Espresso with water","Espresso with ice cream","Espresso with a dab of foam","A shorter espresso"]},"c":2},
+{"cat":"mat","type":"mc","group":"mat7","q":{"sv":"Vad får du om du beställer en ristretto?","en":"What do you get if you order a ristretto?"},"o":{"sv":["Espresso med vatten","Espresso med glass","Espresso med lite mjölkskum","En kortare espresso"],"en":["Espresso with water","Espresso with ice cream","Espresso with a dab of foam","A shorter espresso"]},"c":3},
+{"cat":"mat","type":"mc","group":"mat8","q":{"sv":"Vilken frukt är huvudingrediens i klassisk tarte Tatin?","en":"Which fruit is the main ingredient in classic tarte Tatin?"},"o":{"sv":["Äpple","Citron","Persika","Plommon"],"en":["Apple","Lemon","Peach","Plum"]},"c":0},
+{"cat":"mat","type":"mc","group":"mat8","q":{"sv":"Vilken frukt är huvudingrediens i klassisk limoncello?","en":"Which fruit is the main ingredient in classic limoncello?"},"o":{"sv":["Äpple","Citron","Persika","Plommon"],"en":["Apple","Lemon","Peach","Plum"]},"c":1},
+{"cat":"mat","type":"mc","group":"mat8","q":{"sv":"Proseccon är kyld. Vilken frukt ska du mixa till en klassisk Bellini?","en":"The prosecco is chilled. Which fruit do you purée for a classic Bellini?"},"o":{"sv":["Äpple","Citron","Persika","Plommon"],"en":["Apple","Lemon","Peach","Plum"]},"c":2},
+{"cat":"mat","type":"mc","group":"mat8","q":{"sv":"Vilken frukt är huvudingrediens i slivovitz?","en":"Which fruit is the main ingredient in slivovitz?"},"o":{"sv":["Äpple","Citron","Persika","Plommon"],"en":["Apple","Lemon","Peach","Plum"]},"c":3},
+{"cat":"mat","type":"mc","group":"mat9","q":{"sv":"Vilken spansk rätt beställer du om du vill ha en kall tomatsoppa?","en":"What would you order in Spain for a chilled tomato soup?"},"o":{"sv":["Gazpacho","Patatas bravas","Tortilla española","Gambas al ajillo"],"en":["Gazpacho","Patatas bravas","Tortilla española","Gambas al ajillo"]},"c":0},
+{"cat":"mat","type":"mc","group":"mat9","q":{"sv":"Vilken spansk rätt beställer du om du vill ha friterad potatis med het sås?","en":"What would you order in Spain for fried potatoes with spicy sauce?"},"o":{"sv":["Gazpacho","Patatas bravas","Tortilla española","Gambas al ajillo"],"en":["Gazpacho","Patatas bravas","Tortilla española","Gambas al ajillo"]},"c":1},
+{"cat":"mat","type":"mc","group":"mat9","q":{"sv":"Vilken spansk rätt beställer du om du vill ha en tjock potatisomelett?","en":"What would you order in Spain for a thick potato omelette?"},"o":{"sv":["Gazpacho","Patatas bravas","Tortilla española","Gambas al ajillo"],"en":["Gazpacho","Patatas bravas","Tortilla española","Gambas al ajillo"]},"c":2},
+{"cat":"mat","type":"mc","group":"mat9","q":{"sv":"Vilken spansk rätt beställer du om du vill ha räkor i vitlöksolja?","en":"What would you order in Spain for prawns in garlic oil?"},"o":{"sv":["Gazpacho","Patatas bravas","Tortilla española","Gambas al ajillo"],"en":["Gazpacho","Patatas bravas","Tortilla española","Gambas al ajillo"]},"c":3},
+{"cat":"mat","type":"mc","group":"mat10","q":{"sv":"Vilket vinområde ligger i Spanien?","en":"Which wine region is in Spain?"},"o":{"sv":["Rioja","Chianti","Bordeaux","Douro"],"en":["Rioja","Chianti","Bordeaux","Douro"]},"c":0},
+{"cat":"mat","type":"mc","group":"mat10","q":{"sv":"Vilket vinområde ligger i Italien?","en":"Which wine region is in Italy?"},"o":{"sv":["Rioja","Chianti","Bordeaux","Douro"],"en":["Rioja","Chianti","Bordeaux","Douro"]},"c":1},
+{"cat":"mat","type":"mc","group":"mat10","q":{"sv":"Vilket vinområde ligger i Frankrike?","en":"Which wine region is in France?"},"o":{"sv":["Rioja","Chianti","Bordeaux","Douro"],"en":["Rioja","Chianti","Bordeaux","Douro"]},"c":2},
+{"cat":"mat","type":"mc","group":"mat10","q":{"sv":"Vilket vinområde ligger i Portugal?","en":"Which wine region is in Portugal?"},"o":{"sv":["Rioja","Chianti","Bordeaux","Douro"],"en":["Rioja","Chianti","Bordeaux","Douro"]},"c":3},
+{"cat":"mat","type":"blitz","q":{"sv":"Jordnötter växer på träd.","en":"Peanuts grow on trees."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":1,"fact":{"sv":"Jordnötter är baljväxter. Baljorna utvecklas under jorden.","en":"Peanuts are legumes. Their pods develop underground."}},
+{"cat":"mat","type":"blitz","q":{"sv":"Vit choklad innehåller kakaosmör.","en":"White chocolate contains cocoa butter."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":0},
+{"cat":"mat","type":"blitz","q":{"sv":"Couscous görs vanligen av vete.","en":"Couscous is usually made from wheat."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":0},
+{"cat":"mat","type":"est","q":{"sv":"Hur många centiliter rymmer en vanlig hel vinflaska?","en":"How many centilitres are in a standard bottle of wine?"},"o":{"sv":["75"],"en":["75"]},"c":0,"tol":30},
+{"cat":"mat","type":"est","q":{"sv":"Hur många milliliter är en svensk matsked?","en":"How many millilitres are in a Swedish tablespoon?"},"o":{"sv":["15"],"en":["15"]},"c":0,"tol":10},
+{"cat":"mat","type":"est","q":{"sv":"Hur många gram är ett engelskt pund, avrundat till närmaste gram?","en":"How many grams are in a pound, to the nearest gram?"},"o":{"sv":["454"],"en":["454"]},"c":0,"tol":200},
+{"cat":"geografi","type":"mc","group":"geografi0","q":{"sv":"Väskan hamnade på LHR. Till vilken stad får du åka för att hämta den?","en":"Your suitcase ended up at LHR. Which city do you head to?"},"o":{"sv":["London","Paris","Rom","Amsterdam"],"en":["London","Paris","Rome","Amsterdam"]},"c":0},
+{"cat":"geografi","type":"mc","group":"geografi0","q":{"sv":"Var landar du med bagagetagg CDG?","en":"Where do you land with luggage tag CDG?"},"o":{"sv":["London","Paris","Rom","Amsterdam"],"en":["London","Paris","Rome","Amsterdam"]},"c":1},
+{"cat":"geografi","type":"mc","group":"geografi0","q":{"sv":"Var landar du med bagagetagg FCO?","en":"Where do you land with luggage tag FCO?"},"o":{"sv":["London","Paris","Rom","Amsterdam"],"en":["London","Paris","Rome","Amsterdam"]},"c":2},
+{"cat":"geografi","type":"mc","group":"geografi0","q":{"sv":"Var landar du med bagagetagg AMS?","en":"Where do you land with luggage tag AMS?"},"o":{"sv":["London","Paris","Rom","Amsterdam"],"en":["London","Paris","Rome","Amsterdam"]},"c":3},
+{"cat":"geografi","type":"mc","group":"geografi1","q":{"sv":"I vilken stad kan du promenera över Karlsbron?","en":"In which city can you walk across Charles Bridge?"},"o":{"sv":["Prag","Florens","Venedig","Budapest"],"en":["Prague","Florence","Venice","Budapest"]},"c":0},
+{"cat":"geografi","type":"mc","group":"geografi1","q":{"sv":"I vilken stad kan du promenera över Ponte Vecchio?","en":"In which city can you walk across Ponte Vecchio?"},"o":{"sv":["Prag","Florens","Venedig","Budapest"],"en":["Prague","Florence","Venice","Budapest"]},"c":1},
+{"cat":"geografi","type":"mc","group":"geografi1","q":{"sv":"I vilken stad kan du promenera över Rialtobron?","en":"In which city can you walk across the Rialto Bridge?"},"o":{"sv":["Prag","Florens","Venedig","Budapest"],"en":["Prague","Florence","Venice","Budapest"]},"c":2},
+{"cat":"geografi","type":"mc","group":"geografi1","q":{"sv":"I vilken stad kan du promenera över Kedjebron?","en":"In which city can you walk across the Chain Bridge?"},"o":{"sv":["Prag","Florens","Venedig","Budapest"],"en":["Prague","Florence","Venice","Budapest"]},"c":3},
+{"cat":"geografi","type":"mc","group":"geografi2","q":{"sv":"Vilket land tillhör Madeira?","en":"Which country is Madeira part of?"},"o":{"sv":["Portugal","Spanien","Italien","Frankrike"],"en":["Portugal","Spain","Italy","France"]},"c":0},
+{"cat":"geografi","type":"mc","group":"geografi2","q":{"sv":"Du landar i Palma på Mallorca. I vilket land har du landat?","en":"You land in Palma on Mallorca. Which country are you in?"},"o":{"sv":["Portugal","Spanien","Italien","Frankrike"],"en":["Portugal","Spain","Italy","France"]},"c":1},
+{"cat":"geografi","type":"mc","group":"geografi2","q":{"sv":"Vilket land tillhör Sardinien?","en":"Which country is Sardinia part of?"},"o":{"sv":["Portugal","Spanien","Italien","Frankrike"],"en":["Portugal","Spain","Italy","France"]},"c":2},
+{"cat":"geografi","type":"mc","group":"geografi2","q":{"sv":"Vilket land tillhör Korsika?","en":"Which country is Corsica part of?"},"o":{"sv":["Portugal","Spanien","Italien","Frankrike"],"en":["Portugal","Spain","Italy","France"]},"c":3},
+{"cat":"geografi","type":"mc","group":"geografi3","q":{"sv":"Vilken flod rinner genom Wien och Budapest?","en":"Which river runs through Vienna and Budapest?"},"o":{"sv":["Donau","Rhen","Elbe","Seine"],"en":["Danube","Rhine","Elbe","Seine"]},"c":0},
+{"cat":"geografi","type":"mc","group":"geografi3","q":{"sv":"Vilken flod rinner genom Basel och Köln?","en":"Which river runs through Basel and Cologne?"},"o":{"sv":["Donau","Rhen","Elbe","Seine"],"en":["Danube","Rhine","Elbe","Seine"]},"c":1},
+{"cat":"geografi","type":"mc","group":"geografi3","q":{"sv":"Vilken flod rinner genom Dresden och Hamburg?","en":"Which river runs through Dresden and Hamburg?"},"o":{"sv":["Donau","Rhen","Elbe","Seine"],"en":["Danube","Rhine","Elbe","Seine"]},"c":2},
+{"cat":"geografi","type":"mc","group":"geografi3","q":{"sv":"Vilken flod rinner genom Paris och Rouen?","en":"Which river runs through Paris and Rouen?"},"o":{"sv":["Donau","Rhen","Elbe","Seine"],"en":["Danube","Rhine","Elbe","Seine"]},"c":3},
+{"cat":"geografi","type":"mc","group":"geografi4","q":{"sv":"Vilket land har Canberra som huvudstad?","en":"Which country has Canberra as its capital?"},"o":{"sv":["Australien","Kanada","Nya Zeeland","Brasilien"],"en":["Australia","Canada","New Zealand","Brazil"]},"c":0},
+{"cat":"geografi","type":"mc","group":"geografi4","q":{"sv":"Vilket land har Ottawa som huvudstad?","en":"Which country has Ottawa as its capital?"},"o":{"sv":["Australien","Kanada","Nya Zeeland","Brasilien"],"en":["Australia","Canada","New Zealand","Brazil"]},"c":1},
+{"cat":"geografi","type":"mc","group":"geografi4","q":{"sv":"Vilket land har Wellington som huvudstad?","en":"Which country has Wellington as its capital?"},"o":{"sv":["Australien","Kanada","Nya Zeeland","Brasilien"],"en":["Australia","Canada","New Zealand","Brazil"]},"c":2},
+{"cat":"geografi","type":"mc","group":"geografi4","q":{"sv":"Vilket land har Brasília som huvudstad?","en":"Which country has Brasília as its capital?"},"o":{"sv":["Australien","Kanada","Nya Zeeland","Brasilien"],"en":["Australia","Canada","New Zealand","Brazil"]},"c":3},
+{"cat":"geografi","type":"mc","group":"geografi5","q":{"sv":"I vilken stad kan du ta tunnelbanan till Sagrada Família?","en":"In which city can you take the metro to Sagrada Família?"},"o":{"sv":["Barcelona","Madrid","Lissabon","Paris"],"en":["Barcelona","Madrid","Lisbon","Paris"]},"c":0},
+{"cat":"geografi","type":"mc","group":"geografi5","q":{"sv":"I vilken stad kan du ta tunnelbanan till Pradomuseets kvarter?","en":"In which city can you take the metro to the Prado Museum district?"},"o":{"sv":["Barcelona","Madrid","Lissabon","Paris"],"en":["Barcelona","Madrid","Lisbon","Paris"]},"c":1},
+{"cat":"geografi","type":"mc","group":"geografi5","q":{"sv":"I vilken stad kan du ta tunnelbanan till torget Rossio?","en":"In which city can you take the metro to Rossio Square?"},"o":{"sv":["Barcelona","Madrid","Lissabon","Paris"],"en":["Barcelona","Madrid","Lisbon","Paris"]},"c":2},
+{"cat":"geografi","type":"mc","group":"geografi5","q":{"sv":"I vilken stad kan du ta tunnelbanan till Montmartre?","en":"In which city can you take the metro to Montmartre?"},"o":{"sv":["Barcelona","Madrid","Lissabon","Paris"],"en":["Barcelona","Madrid","Lisbon","Paris"]},"c":3},
+{"cat":"geografi","type":"mc","group":"geografi6","q":{"sv":"Vilket land ska du till för att se klippstaden Petra?","en":"Where would you go to see the rock city of Petra?"},"o":{"sv":["Jordanien","Kambodja","Indien","Indonesien"],"en":["Jordan","Cambodia","India","Indonesia"]},"c":0},
+{"cat":"geografi","type":"mc","group":"geografi6","q":{"sv":"Vilket land ska du till för att se Angkor Wat?","en":"Where would you go to see Angkor Wat?"},"o":{"sv":["Jordanien","Kambodja","Indien","Indonesien"],"en":["Jordan","Cambodia","India","Indonesia"]},"c":1},
+{"cat":"geografi","type":"mc","group":"geografi6","q":{"sv":"Vilket land ska du till för att se Taj Mahal?","en":"Where would you go to see Taj Mahal?"},"o":{"sv":["Jordanien","Kambodja","Indien","Indonesien"],"en":["Jordan","Cambodia","India","Indonesia"]},"c":2},
+{"cat":"geografi","type":"mc","group":"geografi6","q":{"sv":"Vilket land ska du till för att se templet Borobudur?","en":"Where would you go to see Borobudur temple?"},"o":{"sv":["Jordanien","Kambodja","Indien","Indonesien"],"en":["Jordan","Cambodia","India","Indonesia"]},"c":3},
+{"cat":"geografi","type":"mc","group":"geografi7","q":{"sv":"Vilken amerikansk stad är känd för ön Alcatraz?","en":"Which US city is home to Alcatraz Island?"},"o":{"sv":["San Francisco","New Orleans","Las Vegas","Los Angeles"],"en":["San Francisco","New Orleans","Las Vegas","Los Angeles"]},"c":0},
+{"cat":"geografi","type":"mc","group":"geografi7","q":{"sv":"Vilken amerikansk stad är känd för French Quarter och Bourbon Street?","en":"Which US city is famous for the French Quarter and Bourbon Street?"},"o":{"sv":["San Francisco","New Orleans","Las Vegas","Los Angeles"],"en":["San Francisco","New Orleans","Las Vegas","Los Angeles"]},"c":1},
+{"cat":"geografi","type":"mc","group":"geografi7","q":{"sv":"Vilken amerikansk stad förknippas med kasinona längs The Strip?","en":"Which US city is associated with the casinos along the Strip?"},"o":{"sv":["San Francisco","New Orleans","Las Vegas","Los Angeles"],"en":["San Francisco","New Orleans","Las Vegas","Los Angeles"]},"c":2},
+{"cat":"geografi","type":"mc","group":"geografi7","q":{"sv":"Vilken amerikansk stad är känd för Hollywoodskylten?","en":"Which US city is home to the Hollywood sign?"},"o":{"sv":["San Francisco","New Orleans","Las Vegas","Los Angeles"],"en":["San Francisco","New Orleans","Las Vegas","Los Angeles"]},"c":3},
+{"cat":"geografi","type":"mc","group":"geografi8","q":{"sv":"Vilket land använder valutan złoty?","en":"Which country uses the złoty?"},"o":{"sv":["Polen","Ungern","Rumänien","Tjeckien"],"en":["Poland","Hungary","Romania","Czechia"]},"c":0},
+{"cat":"geografi","type":"mc","group":"geografi8","q":{"sv":"Vilket land använder valutan forint?","en":"Which country uses the forint?"},"o":{"sv":["Polen","Ungern","Rumänien","Tjeckien"],"en":["Poland","Hungary","Romania","Czechia"]},"c":1},
+{"cat":"geografi","type":"mc","group":"geografi8","q":{"sv":"Vilket land använder valutan leu?","en":"Which country uses the leu?"},"o":{"sv":["Polen","Ungern","Rumänien","Tjeckien"],"en":["Poland","Hungary","Romania","Czechia"]},"c":2},
+{"cat":"geografi","type":"mc","group":"geografi8","q":{"sv":"Vilket land använder valutan koruna?","en":"Which country uses the koruna?"},"o":{"sv":["Polen","Ungern","Rumänien","Tjeckien"],"en":["Poland","Hungary","Romania","Czechia"]},"c":3},
+{"cat":"geografi","type":"mc","group":"geografi9","q":{"sv":"Vilket hav badar du i vid Varna i Bulgarien?","en":"Which body of water borders Varna in Bulgaria?"},"o":{"sv":["Svarta havet","Röda havet","Adriatiska havet","Östersjön"],"en":["Black Sea","Red Sea","Adriatic Sea","Baltic Sea"]},"c":0},
+{"cat":"geografi","type":"mc","group":"geografi9","q":{"sv":"Vilket hav badar du i vid Hurghada i Egypten?","en":"Which body of water borders Hurghada in Egypt?"},"o":{"sv":["Svarta havet","Röda havet","Adriatiska havet","Östersjön"],"en":["Black Sea","Red Sea","Adriatic Sea","Baltic Sea"]},"c":1},
+{"cat":"geografi","type":"mc","group":"geografi9","q":{"sv":"Vilket hav badar du i vid Dubrovnik i Kroatien?","en":"Which body of water borders Dubrovnik in Croatia?"},"o":{"sv":["Svarta havet","Röda havet","Adriatiska havet","Östersjön"],"en":["Black Sea","Red Sea","Adriatic Sea","Baltic Sea"]},"c":2},
+{"cat":"geografi","type":"mc","group":"geografi9","q":{"sv":"Vilket hav badar du i vid Gdańsk i Polen?","en":"Which body of water borders Gdańsk in Poland?"},"o":{"sv":["Svarta havet","Röda havet","Adriatiska havet","Östersjön"],"en":["Black Sea","Red Sea","Adriatic Sea","Baltic Sea"]},"c":3},
+{"cat":"geografi","type":"mc","group":"geografi10","q":{"sv":"Vilket land har en landgräns mot Chile?","en":"Which country shares a land border with Chile?"},"o":{"sv":["Argentina","Vietnam","Finland","Marocko"],"en":["Argentina","Vietnam","Finland","Morocco"]},"c":0},
+{"cat":"geografi","type":"mc","group":"geografi10","q":{"sv":"Vilket land har en landgräns mot Kina?","en":"Which country shares a land border with China?"},"o":{"sv":["Argentina","Vietnam","Finland","Marocko"],"en":["Argentina","Vietnam","Finland","Morocco"]},"c":1},
+{"cat":"geografi","type":"mc","group":"geografi10","q":{"sv":"Vilket land har en landgräns mot Norge?","en":"Which country shares a land border with Norway?"},"o":{"sv":["Argentina","Vietnam","Finland","Marocko"],"en":["Argentina","Vietnam","Finland","Morocco"]},"c":2},
+{"cat":"geografi","type":"mc","group":"geografi10","q":{"sv":"Vilket land har en landgräns mot Algeriet?","en":"Which country shares a land border with Algeria?"},"o":{"sv":["Argentina","Vietnam","Finland","Marocko"],"en":["Argentina","Vietnam","Finland","Morocco"]},"c":3},
+{"cat":"geografi","type":"blitz","q":{"sv":"Rom ligger längre norrut än New Yorks Manhattan.","en":"Rome is farther north than Manhattan in New York."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":0},
+{"cat":"geografi","type":"blitz","q":{"sv":"Sydney är Australiens huvudstad.","en":"Sydney is the capital of Australia."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":1,"fact":{"sv":"Canberra är huvudstad.","en":"Canberra is the capital."}},
+{"cat":"geografi","type":"blitz","q":{"sv":"Ekvatorn går genom Brasilien.","en":"The equator crosses Brazil."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":0},
+{"cat":"geografi","type":"est","q":{"sv":"Hur många delstater har USA?","en":"How many states are in the USA?"},"o":{"sv":["50"],"en":["50"]},"c":0,"tol":20},
+{"cat":"geografi","type":"est","q":{"sv":"Vilket år invigdes järnvägstunneln under Engelska kanalen?","en":"In what year did the Channel Tunnel open?"},"o":{"sv":["1994"],"en":["1994"]},"c":0,"tol":15},
+{"cat":"geografi","type":"est","q":{"sv":"På vilken våning ligger den övre utsiktsplatsen i Empire State Building?","en":"What floor is the upper observation deck of the Empire State Building on?"},"o":{"sv":["102"],"en":["102"]},"c":0,"tol":45},
+{"cat":"sverige","type":"mc","group":"sverige0","q":{"sv":"I vilken stad hittar du Feskekörka?","en":"Where in Sweden will you find Feskekörka?"},"o":{"sv":["Göteborg","Malmö","Stockholm","Uppsala"],"en":["Gothenburg","Malmö","Stockholm","Uppsala"]},"c":0},
+{"cat":"sverige","type":"mc","group":"sverige0","q":{"sv":"I vilken stad hittar du Turning Torso?","en":"Where in Sweden will you find Turning Torso?"},"o":{"sv":["Göteborg","Malmö","Stockholm","Uppsala"],"en":["Gothenburg","Malmö","Stockholm","Uppsala"]},"c":1},
+{"cat":"sverige","type":"mc","group":"sverige0","q":{"sv":"I vilken stad hittar du Fotografiska vid Stadsgården?","en":"Where in Sweden will you find Fotografiska on Stadsgården?"},"o":{"sv":["Göteborg","Malmö","Stockholm","Uppsala"],"en":["Gothenburg","Malmö","Stockholm","Uppsala"]},"c":2},
+{"cat":"sverige","type":"mc","group":"sverige0","q":{"sv":"I vilken stad hittar du Carolina Rediviva?","en":"Where in Sweden will you find Carolina Rediviva?"},"o":{"sv":["Göteborg","Malmö","Stockholm","Uppsala"],"en":["Gothenburg","Malmö","Stockholm","Uppsala"]},"c":3},
+{"cat":"sverige","type":"mc","group":"sverige1","q":{"sv":"Var hittar du kalkstensslätten Stora alvaret?","en":"Which province contains the limestone plain Stora alvaret?"},"o":{"sv":["Öland","Gotland","Dalarna","Skåne"],"en":["Öland","Gotland","Dalarna","Skåne"]},"c":0},
+{"cat":"sverige","type":"mc","group":"sverige1","q":{"sv":"Vilket landskap är känt för raukarna på Fårö?","en":"Which Swedish province is known for the sea stacks on Fårö?"},"o":{"sv":["Öland","Gotland","Dalarna","Skåne"],"en":["Öland","Gotland","Dalarna","Skåne"]},"c":1},
+{"cat":"sverige","type":"mc","group":"sverige1","q":{"sv":"Vilket landskap är känt för de målade hästarna från Nusnäs?","en":"Which Swedish province is known for painted horses from Nusnäs?"},"o":{"sv":["Öland","Gotland","Dalarna","Skåne"],"en":["Öland","Gotland","Dalarna","Skåne"]},"c":2},
+{"cat":"sverige","type":"mc","group":"sverige1","q":{"sv":"Vilket landskap är känt för stenarna vid Kåseberga?","en":"Which Swedish province is known for the stone ship at Kåseberga?"},"o":{"sv":["Öland","Gotland","Dalarna","Skåne"],"en":["Öland","Gotland","Dalarna","Skåne"]},"c":3},
+{"cat":"sverige","type":"mc","group":"sverige2","q":{"sv":"I vilken sjö ligger Visingsö?","en":"Which lake contains Visingsö?"},"o":{"sv":["Vättern","Mälaren","Vänern","Storsjön"],"en":["Vättern","Mälaren","Vänern","Storsjön"]},"c":0},
+{"cat":"sverige","type":"mc","group":"sverige2","q":{"sv":"I vilken sjö ligger Björkö med vikingastaden Birka?","en":"Which lake contains Björkö and the Viking town of Birka?"},"o":{"sv":["Vättern","Mälaren","Vänern","Storsjön"],"en":["Vättern","Mälaren","Vänern","Storsjön"]},"c":1},
+{"cat":"sverige","type":"mc","group":"sverige2","q":{"sv":"I vilken sjö ligger Kållandsö?","en":"Which lake contains Kållandsö?"},"o":{"sv":["Vättern","Mälaren","Vänern","Storsjön"],"en":["Vättern","Mälaren","Vänern","Storsjön"]},"c":2},
+{"cat":"sverige","type":"mc","group":"sverige2","q":{"sv":"I vilken sjö ligger Frösön?","en":"Which lake contains Frösön?"},"o":{"sv":["Vättern","Mälaren","Vänern","Storsjön"],"en":["Vättern","Mälaren","Vänern","Storsjön"]},"c":3},
+{"cat":"sverige","type":"mc","group":"sverige3","q":{"sv":"Vilken ort förknippas med det första IKEA-varuhuset?","en":"Which Swedish town is associated with the first IKEA store?"},"o":{"sv":["Älmhult","Huskvarna","Gränna","Jukkasjärvi"],"en":["Älmhult","Huskvarna","Gränna","Jukkasjärvi"]},"c":0},
+{"cat":"sverige","type":"mc","group":"sverige3","q":{"sv":"Vilken ort förknippas med en gammal fabrik för vapen och symaskiner?","en":"Which Swedish town is associated with a historic arms and sewing machine factory?"},"o":{"sv":["Älmhult","Huskvarna","Gränna","Jukkasjärvi"],"en":["Älmhult","Huskvarna","Gränna","Jukkasjärvi"]},"c":1},
+{"cat":"sverige","type":"mc","group":"sverige3","q":{"sv":"Vilken ort förknippas med Amalia Erikssons polkagrisar?","en":"Which Swedish town is associated with Amalia Eriksson’s striped candy canes?"},"o":{"sv":["Älmhult","Huskvarna","Gränna","Jukkasjärvi"],"en":["Älmhult","Huskvarna","Gränna","Jukkasjärvi"]},"c":2},
+{"cat":"sverige","type":"mc","group":"sverige3","q":{"sv":"Vilken ort förknippas med det berömda ishotellet?","en":"Which Swedish town is associated with the famous ice hotel?"},"o":{"sv":["Älmhult","Huskvarna","Gränna","Jukkasjärvi"],"en":["Älmhult","Huskvarna","Gränna","Jukkasjärvi"]},"c":3},
+{"cat":"sverige","type":"mc","group":"sverige4","q":{"sv":"Vart tar du färjan från Helsingborg över det smala sundet?","en":"Where can you sail by direct ferry from Helsingborg across the narrow strait?"},"o":{"sv":["Helsingör","Åbo","Visby","Fredrikshamn"],"en":["Helsingør","Turku","Visby","Frederikshavn"]},"c":0},
+{"cat":"sverige","type":"mc","group":"sverige4","q":{"sv":"Du kliver av färjan vid Aura å i Finland. Var är du?","en":"You step off the ferry by Finland’s Aura River. Where are you?"},"o":{"sv":["Helsingör","Åbo","Visby","Fredrikshamn"],"en":["Helsingør","Turku","Visby","Frederikshavn"]},"c":1},
+{"cat":"sverige","type":"mc","group":"sverige4","q":{"sv":"Du tar färjan från Nynäshamn till Gotland. Var kliver du av?","en":"You take the ferry from Nynäshamn to Gotland. Where do you arrive?"},"o":{"sv":["Helsingör","Åbo","Visby","Fredrikshamn"],"en":["Helsingør","Turku","Visby","Frederikshavn"]},"c":2},
+{"cat":"sverige","type":"mc","group":"sverige4","q":{"sv":"Vart tar du färjan från Göteborg till norra Jylland?","en":"Where can you sail by direct ferry from Gothenburg to northern Jutland?"},"o":{"sv":["Helsingör","Åbo","Visby","Fredrikshamn"],"en":["Helsingør","Turku","Visby","Frederikshavn"]},"c":3},
+{"cat":"sverige","type":"mc","group":"sverige5","q":{"sv":"Vem gav oss Ronja Rövardotter?","en":"Who created Ronia the Robber’s Daughter?"},"o":{"sv":["Astrid Lindgren","Selma Lagerlöf","Tove Jansson","Sven Nordqvist"],"en":["Astrid Lindgren","Selma Lagerlöf","Tove Jansson","Sven Nordqvist"]},"c":0},
+{"cat":"sverige","type":"mc","group":"sverige5","q":{"sv":"Vem gav oss Nils Holgersson?","en":"Who created Nils Holgersson?"},"o":{"sv":["Astrid Lindgren","Selma Lagerlöf","Tove Jansson","Sven Nordqvist"],"en":["Astrid Lindgren","Selma Lagerlöf","Tove Jansson","Sven Nordqvist"]},"c":1},
+{"cat":"sverige","type":"mc","group":"sverige5","q":{"sv":"Vem gav oss Mumintrollen?","en":"Who created the Moomins?"},"o":{"sv":["Astrid Lindgren","Selma Lagerlöf","Tove Jansson","Sven Nordqvist"],"en":["Astrid Lindgren","Selma Lagerlöf","Tove Jansson","Sven Nordqvist"]},"c":2},
+{"cat":"sverige","type":"mc","group":"sverige5","q":{"sv":"Vem gav oss Pettson och Findus?","en":"Who created Pettson and Findus?"},"o":{"sv":["Astrid Lindgren","Selma Lagerlöf","Tove Jansson","Sven Nordqvist"],"en":["Astrid Lindgren","Selma Lagerlöf","Tove Jansson","Sven Nordqvist"]},"c":3},
+{"cat":"sverige","type":"mc","group":"sverige6","q":{"sv":"Vilken svensk tradition hör ihop med ett ljusprytt följe den 13 december?","en":"Which Swedish tradition goes with a candlelit procession on 13 December?"},"o":{"sv":["Lucia","Valborg","Midsommar","Kräftskiva"],"en":["Lucia","Valborg","Midsummer","Crayfish party"]},"c":0},
+{"cat":"sverige","type":"mc","group":"sverige6","q":{"sv":"Vilken svensk tradition hör ihop med majbrasor och vårsånger?","en":"Which Swedish tradition goes with spring songs and bonfires in April?"},"o":{"sv":["Lucia","Valborg","Midsommar","Kräftskiva"],"en":["Lucia","Valborg","Midsummer","Crayfish party"]},"c":1},
+{"cat":"sverige","type":"mc","group":"sverige6","q":{"sv":"Vilken svensk tradition hör ihop med dans runt en lövad stång?","en":"Which Swedish tradition goes with dancing around a leafy pole?"},"o":{"sv":["Lucia","Valborg","Midsommar","Kräftskiva"],"en":["Lucia","Valborg","Midsummer","Crayfish party"]},"c":2},
+{"cat":"sverige","type":"mc","group":"sverige6","q":{"sv":"Vilken svensk tradition hör ihop med pappershattar och röda skaldjur?","en":"Which Swedish tradition goes with paper hats and red shellfish?"},"o":{"sv":["Lucia","Valborg","Midsommar","Kräftskiva"],"en":["Lucia","Valborg","Midsummer","Crayfish party"]},"c":3},
+{"cat":"sverige","type":"mc","group":"sverige7","q":{"sv":"Vilken stad förknippas med en jättelik julbock?","en":"Which city is associated with a giant Christmas goat?"},"o":{"sv":["Gävle","Falun","Kiruna","Örebro"],"en":["Gävle","Falun","Kiruna","Örebro"]},"c":0},
+{"cat":"sverige","type":"mc","group":"sverige7","q":{"sv":"Vilken stad förknippas med en koppargruva som gett rödfärg?","en":"Which city is associated with a copper mine known for red paint?"},"o":{"sv":["Gävle","Falun","Kiruna","Örebro"],"en":["Gävle","Falun","Kiruna","Örebro"]},"c":1},
+{"cat":"sverige","type":"mc","group":"sverige7","q":{"sv":"Vilken stad förknippas med en stadsflytt på grund av gruvdrift?","en":"Which city is associated with a city relocation caused by mining?"},"o":{"sv":["Gävle","Falun","Kiruna","Örebro"],"en":["Gävle","Falun","Kiruna","Örebro"]},"c":2},
+{"cat":"sverige","type":"mc","group":"sverige7","q":{"sv":"Vilken stad förknippas med ett slott på en holme i Svartån?","en":"Which city is associated with a castle on an islet in the Svartån?"},"o":{"sv":["Gävle","Falun","Kiruna","Örebro"],"en":["Gävle","Falun","Kiruna","Örebro"]},"c":3},
+{"cat":"sverige","type":"mc","group":"sverige8","q":{"sv":"Vilken svensk artist var med i Gyllene Tider?","en":"Which Swedish artist was a member of Gyllene Tider?"},"o":{"sv":["Per Gessle","Benny Andersson","Joey Tempest","Nina Persson"],"en":["Per Gessle","Benny Andersson","Joey Tempest","Nina Persson"]},"c":0},
+{"cat":"sverige","type":"mc","group":"sverige8","q":{"sv":"Vilken svensk artist var med i Hep Stars?","en":"Which Swedish artist was a member of Hep Stars?"},"o":{"sv":["Per Gessle","Benny Andersson","Joey Tempest","Nina Persson"],"en":["Per Gessle","Benny Andersson","Joey Tempest","Nina Persson"]},"c":1},
+{"cat":"sverige","type":"mc","group":"sverige8","q":{"sv":"Vilken svensk artist var med i Europe?","en":"Which Swedish artist was a member of Europe?"},"o":{"sv":["Per Gessle","Benny Andersson","Joey Tempest","Nina Persson"],"en":["Per Gessle","Benny Andersson","Joey Tempest","Nina Persson"]},"c":2},
+{"cat":"sverige","type":"mc","group":"sverige8","q":{"sv":"Vem sjöng Lovefool med The Cardigans?","en":"Who sang Lovefool with The Cardigans?"},"o":{"sv":["Per Gessle","Benny Andersson","Joey Tempest","Nina Persson"],"en":["Per Gessle","Benny Andersson","Joey Tempest","Nina Persson"]},"c":3},
+{"cat":"sverige","type":"mc","group":"sverige9","q":{"sv":"Vilket årtionde fick Sverige reguljära tv-sändningar från Radiotjänst?","en":"In which decade did Sweden get regular TV broadcasts from Radiotjänst?"},"o":{"sv":["1950-talet","1960-talet","1970-talet","1990-talet"],"en":["1950s","1960s","1970s","1990s"]},"c":0},
+{"cat":"sverige","type":"mc","group":"sverige9","q":{"sv":"Vilket årtionde fick Sverige högertrafik på vägarna?","en":"In which decade did Sweden get right-hand road traffic?"},"o":{"sv":["1950-talet","1960-talet","1970-talet","1990-talet"],"en":["1950s","1960s","1970s","1990s"]},"c":1},
+{"cat":"sverige","type":"mc","group":"sverige9","q":{"sv":"Vilket årtionde fick Sverige sin första Eurovisionseger?","en":"In which decade did Sweden get its first Eurovision win?"},"o":{"sv":["1950-talet","1960-talet","1970-talet","1990-talet"],"en":["1950s","1960s","1970s","1990s"]},"c":2},
+{"cat":"sverige","type":"mc","group":"sverige9","q":{"sv":"Vilket årtionde fick Sverige medlemskap i EU?","en":"In which decade did Sweden get EU membership?"},"o":{"sv":["1950-talet","1960-talet","1970-talet","1990-talet"],"en":["1950s","1960s","1970s","1990s"]},"c":3},
+{"cat":"sverige","type":"mc","group":"sverige10","q":{"sv":"Vilken stad har Flygvapenmuseum i Malmslätt?","en":"Which Swedish city has the Air Force Museum in Malmslätt?"},"o":{"sv":["Linköping","Norrköping","Växjö","Kalmar"],"en":["Linköping","Norrköping","Växjö","Kalmar"]},"c":0},
+{"cat":"sverige","type":"mc","group":"sverige10","q":{"sv":"Vilken stad har Industrilandskapet vid Motala ström?","en":"Which Swedish city has the industrial landscape on Motala ström?"},"o":{"sv":["Linköping","Norrköping","Växjö","Kalmar"],"en":["Linköping","Norrköping","Växjö","Kalmar"]},"c":1},
+{"cat":"sverige","type":"mc","group":"sverige10","q":{"sv":"Vilken stad har Utvandrarnas hus?","en":"Which Swedish city has the House of Emigrants?"},"o":{"sv":["Linköping","Norrköping","Växjö","Kalmar"],"en":["Linköping","Norrköping","Växjö","Kalmar"]},"c":2},
+{"cat":"sverige","type":"mc","group":"sverige10","q":{"sv":"Vilken stad ligger vid Ölandsbrons västra ände?","en":"Which city is linked to Öland by road bridge?"},"o":{"sv":["Linköping","Norrköping","Växjö","Kalmar"],"en":["Linköping","Norrköping","Växjö","Kalmar"]},"c":3},
+{"cat":"sverige","type":"blitz","q":{"sv":"Gotland är större än Öland.","en":"Gotland is larger than Öland."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":0},
+{"cat":"sverige","type":"blitz","q":{"sv":"Sveriges nationaldag infaller alltid på en söndag.","en":"Sweden’s National Day is always a Sunday."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":1,"fact":{"sv":"Nationaldagen infaller den 6 juni.","en":"National Day falls on 6 June."}},
+{"cat":"sverige","type":"blitz","q":{"sv":"Kebnekaise ligger i Dalarna.","en":"Kebnekaise is in Dalarna."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":1,"fact":{"sv":"Kebnekaise ligger i Lappland.","en":"Kebnekaise is in Lapland."}},
+{"cat":"sverige","type":"est","q":{"sv":"Vilket år bytte Sverige till högertrafik?","en":"In what year did Sweden switch to right-hand traffic?"},"o":{"sv":["1967"],"en":["1967"]},"c":0,"tol":12},
+{"cat":"sverige","type":"est","q":{"sv":"Hur många landskap har Sverige?","en":"How many traditional provinces does Sweden have?"},"o":{"sv":["25"],"en":["25"]},"c":0,"tol":12},
+{"cat":"sverige","type":"est","q":{"sv":"Vilket år sjönk Vasa?","en":"What year did the Vasa sink?"},"o":{"sv":["1628"],"en":["1628"]},"c":0,"tol":100},
+{"cat":"sport","type":"mc","group":"sport0","q":{"sv":"Tre slag under par på ett hål kallas albatross. Vilken sport spelar du?","en":"You’ve made an albatross, three under par on one hole. Which sport are you playing?"},"o":{"sv":["Golf","Tennis","Curling","Bowling"],"en":["Golf","Tennis","Curling","Bowling"]},"c":0},
+{"cat":"sport","type":"mc","group":"sport0","q":{"sv":"I vilken sport används termen love för noll?","en":"Which sport uses the term love for zero?"},"o":{"sv":["Golf","Tennis","Curling","Bowling"],"en":["Golf","Tennis","Curling","Bowling"]},"c":1},
+{"cat":"sport","type":"mc","group":"sport0","q":{"sv":"I vilken sport används termen guard framför boet?","en":"Which sport uses the term guard in front of the house?"},"o":{"sv":["Golf","Tennis","Curling","Bowling"],"en":["Golf","Tennis","Curling","Bowling"]},"c":2},
+{"cat":"sport","type":"mc","group":"sport0","q":{"sv":"I vilken sport används termen spärr när andra klotet fäller resten?","en":"Which sport uses the term spare when the second ball clears the pins?"},"o":{"sv":["Golf","Tennis","Curling","Bowling"],"en":["Golf","Tennis","Curling","Bowling"]},"c":3},
+{"cat":"sport","type":"mc","group":"sport1","q":{"sv":"Vem vann herrarnas fotbolls-VM 2010?","en":"Who won the 2010 men’s football World Cup?"},"o":{"sv":["Spanien","Tyskland","Frankrike","Argentina"],"en":["Spain","Germany","France","Argentina"]},"c":0},
+{"cat":"sport","type":"mc","group":"sport1","q":{"sv":"Vem vann herrarnas fotbolls-VM 2014?","en":"Who won the 2014 men’s football World Cup?"},"o":{"sv":["Spanien","Tyskland","Frankrike","Argentina"],"en":["Spain","Germany","France","Argentina"]},"c":1},
+{"cat":"sport","type":"mc","group":"sport1","q":{"sv":"Vem vann herrarnas fotbolls-VM 2018?","en":"Who won the 2018 men’s football World Cup?"},"o":{"sv":["Spanien","Tyskland","Frankrike","Argentina"],"en":["Spain","Germany","France","Argentina"]},"c":2},
+{"cat":"sport","type":"mc","group":"sport1","q":{"sv":"Vem vann herrarnas fotbolls-VM 2022?","en":"Who won the 2022 men’s football World Cup?"},"o":{"sv":["Spanien","Tyskland","Frankrike","Argentina"],"en":["Spain","Germany","France","Argentina"]},"c":3},
+{"cat":"sport","type":"mc","group":"sport2","q":{"sv":"Vilken stad stod värd för sommar-OS 1992?","en":"Which city hosted the 1992 Summer Olympics?"},"o":{"sv":["Barcelona","Sydney","Peking","Rio de Janeiro"],"en":["Barcelona","Sydney","Beijing","Rio de Janeiro"]},"c":0},
+{"cat":"sport","type":"mc","group":"sport2","q":{"sv":"Vilken stad stod värd för sommar-OS 2000?","en":"Which city hosted the 2000 Summer Olympics?"},"o":{"sv":["Barcelona","Sydney","Peking","Rio de Janeiro"],"en":["Barcelona","Sydney","Beijing","Rio de Janeiro"]},"c":1},
+{"cat":"sport","type":"mc","group":"sport2","q":{"sv":"Vilken stad stod värd för sommar-OS 2008?","en":"Which city hosted the 2008 Summer Olympics?"},"o":{"sv":["Barcelona","Sydney","Peking","Rio de Janeiro"],"en":["Barcelona","Sydney","Beijing","Rio de Janeiro"]},"c":2},
+{"cat":"sport","type":"mc","group":"sport2","q":{"sv":"Vilken stad stod värd för sommar-OS 2016?","en":"Which city hosted the 2016 Summer Olympics?"},"o":{"sv":["Barcelona","Sydney","Peking","Rio de Janeiro"],"en":["Barcelona","Sydney","Beijing","Rio de Janeiro"]},"c":3},
+{"cat":"sport","type":"mc","group":"sport3","q":{"sv":"Vilket spel har ett fängelse och en fri parkering?","en":"Which game features a jail and Free Parking?"},"o":{"sv":["Monopol","Cluedo","Risk","Catan"],"en":["Monopoly","Clue","Risk","Catan"]},"c":0},
+{"cat":"sport","type":"mc","group":"sport3","q":{"sv":"Vilket spel har en mordgåta i en herrgård?","en":"Which game features a murder mystery in a mansion?"},"o":{"sv":["Monopol","Cluedo","Risk","Catan"],"en":["Monopoly","Clue","Risk","Catan"]},"c":1},
+{"cat":"sport","type":"mc","group":"sport3","q":{"sv":"Vilket spel har arméer som slåss om kontinenter?","en":"Which game features armies fighting over continents?"},"o":{"sv":["Monopol","Cluedo","Risk","Catan"],"en":["Monopoly","Clue","Risk","Catan"]},"c":2},
+{"cat":"sport","type":"mc","group":"sport3","q":{"sv":"Vilket spel har handel med ull och tegel?","en":"Which game features trading wool and brick?"},"o":{"sv":["Monopol","Cluedo","Risk","Catan"],"en":["Monopoly","Clue","Risk","Catan"]},"c":3},
+{"cat":"sport","type":"mc","group":"sport4","q":{"sv":"Vilken schackpjäs kan hoppa i ett L?","en":"Which chess piece can jump in an L shape?"},"o":{"sv":["Springaren","Löparen","Tornet","Bonden"],"en":["Knight","Bishop","Rook","Pawn"]},"c":0},
+{"cat":"sport","type":"mc","group":"sport4","q":{"sv":"Vilken schackpjäs rör sig enbart diagonalt?","en":"Which chess piece moves only diagonally?"},"o":{"sv":["Springaren","Löparen","Tornet","Bonden"],"en":["Knight","Bishop","Rook","Pawn"]},"c":1},
+{"cat":"sport","type":"mc","group":"sport4","q":{"sv":"Vilken pjäs flyttas tillsammans med kungen vid rockad?","en":"Which piece moves with the king during castling?"},"o":{"sv":["Springaren","Löparen","Tornet","Bonden"],"en":["Knight","Bishop","Rook","Pawn"]},"c":2},
+{"cat":"sport","type":"mc","group":"sport4","q":{"sv":"Vilken schackpjäs kan förvandlas vid sista raden?","en":"Which chess piece can be promoted on the last rank?"},"o":{"sv":["Springaren","Löparen","Tornet","Bonden"],"en":["Knight","Bishop","Rook","Pawn"]},"c":3},
+{"cat":"sport","type":"mc","group":"sport5","q":{"sv":"I vilken sport tog Michael Phelps sina OS-guld?","en":"In which sport did Michael Phelps win his Olympic gold medals?"},"o":{"sv":["Simning","Sprint","Gymnastik","Stavhopp"],"en":["Swimming","Sprinting","Gymnastics","Pole vault"]},"c":0},
+{"cat":"sport","type":"mc","group":"sport5","q":{"sv":"Vilken sport gjorde Usain Bolt känd?","en":"Which sport made Usain Bolt famous?"},"o":{"sv":["Simning","Sprint","Gymnastik","Stavhopp"],"en":["Swimming","Sprinting","Gymnastics","Pole vault"]},"c":1},
+{"cat":"sport","type":"mc","group":"sport5","q":{"sv":"Vilken sport gjorde Simone Biles känd?","en":"Which sport made Simone Biles famous?"},"o":{"sv":["Simning","Sprint","Gymnastik","Stavhopp"],"en":["Swimming","Sprinting","Gymnastics","Pole vault"]},"c":2},
+{"cat":"sport","type":"mc","group":"sport5","q":{"sv":"Vilken sport gjorde Armand Duplantis känd?","en":"Which sport made Armand Duplantis famous?"},"o":{"sv":["Simning","Sprint","Gymnastik","Stavhopp"],"en":["Swimming","Sprinting","Gymnastics","Pole vault"]},"c":3},
+{"cat":"sport","type":"mc","group":"sport6","q":{"sv":"Vilket lag spelar sina hemmamatcher på Anfield?","en":"Which club plays home games at Anfield?"},"o":{"sv":["Liverpool","Manchester United","Real Madrid","Borussia Dortmund"],"en":["Liverpool","Manchester United","Real Madrid","Borussia Dortmund"]},"c":0},
+{"cat":"sport","type":"mc","group":"sport6","q":{"sv":"Vilket lag spelar sina hemmamatcher på Old Trafford?","en":"Which club plays home games at Old Trafford?"},"o":{"sv":["Liverpool","Manchester United","Real Madrid","Borussia Dortmund"],"en":["Liverpool","Manchester United","Real Madrid","Borussia Dortmund"]},"c":1},
+{"cat":"sport","type":"mc","group":"sport6","q":{"sv":"Vilket lag spelar sina hemmamatcher på Santiago Bernabéu?","en":"Which club plays home games at Santiago Bernabéu?"},"o":{"sv":["Liverpool","Manchester United","Real Madrid","Borussia Dortmund"],"en":["Liverpool","Manchester United","Real Madrid","Borussia Dortmund"]},"c":2},
+{"cat":"sport","type":"mc","group":"sport6","q":{"sv":"Vilket lag spelar sina hemmamatcher på Westfalenstadion?","en":"Which club plays home games at Westfalenstadion?"},"o":{"sv":["Liverpool","Manchester United","Real Madrid","Borussia Dortmund"],"en":["Liverpool","Manchester United","Real Madrid","Borussia Dortmund"]},"c":3},
+{"cat":"sport","type":"mc","group":"sport7","q":{"sv":"Vilken tävling avgörs på gräs i London?","en":"Which event is held on grass in London?"},"o":{"sv":["Wimbledon","Franska öppna","US Open","Australiska öppna"],"en":["Wimbledon","French Open","US Open","Australian Open"]},"c":0},
+{"cat":"sport","type":"mc","group":"sport7","q":{"sv":"Vilken tävling avgörs på grus i Paris?","en":"Which event is held on clay in Paris?"},"o":{"sv":["Wimbledon","Franska öppna","US Open","Australiska öppna"],"en":["Wimbledon","French Open","US Open","Australian Open"]},"c":1},
+{"cat":"sport","type":"mc","group":"sport7","q":{"sv":"Vilken tävling avgörs på hardcourt i Queens?","en":"Which event is held on hard courts in Queens?"},"o":{"sv":["Wimbledon","Franska öppna","US Open","Australiska öppna"],"en":["Wimbledon","French Open","US Open","Australian Open"]},"c":2},
+{"cat":"sport","type":"mc","group":"sport7","q":{"sv":"Vilken tävling avgörs på hardcourt i Melbourne?","en":"Which event is held on hard courts in Melbourne?"},"o":{"sv":["Wimbledon","Franska öppna","US Open","Australiska öppna"],"en":["Wimbledon","French Open","US Open","Australian Open"]},"c":3},
+{"cat":"sport","type":"mc","group":"sport8","q":{"sv":"Hur många spelare per lag är på planen från start i basket?","en":"How many players per team start on court in basketball?"},"o":{"sv":["5","6","7","2"],"en":["5","6","7","2"]},"c":0},
+{"cat":"sport","type":"mc","group":"sport8","q":{"sv":"Hur många spelare per lag är på planen från start i inomhusvolleyboll?","en":"How many players per team start on court in indoor volleyball?"},"o":{"sv":["5","6","7","2"],"en":["5","6","7","2"]},"c":1},
+{"cat":"sport","type":"mc","group":"sport8","q":{"sv":"Hur många spelare per lag är på planen från start i handboll med målvakt?","en":"How many players per team start on court in team handball including the goalkeeper?"},"o":{"sv":["5","6","7","2"],"en":["5","6","7","2"]},"c":2},
+{"cat":"sport","type":"mc","group":"sport8","q":{"sv":"Hur många spelare per lag är på planen från start i beachvolley vid OS?","en":"How many players per team start on court in Olympic beach volleyball?"},"o":{"sv":["5","6","7","2"],"en":["5","6","7","2"]},"c":3},
+{"cat":"sport","type":"mc","group":"sport9","q":{"sv":"I vilket kortspel vill du komma nära 21?","en":"In which card game do you aim for 21?"},"o":{"sv":["Blackjack","Poker","Bridge","Uno"],"en":["Blackjack","Poker","Bridge","Uno"]},"c":0},
+{"cat":"sport","type":"mc","group":"sport9","q":{"sv":"I vilket kortspel kan du vinna med kåk?","en":"In which card game can you win with a full house?"},"o":{"sv":["Blackjack","Poker","Bridge","Uno"],"en":["Blackjack","Poker","Bridge","Uno"]},"c":1},
+{"cat":"sport","type":"mc","group":"sport9","q":{"sv":"I vilket kortspel har träkarlen öppna kort?","en":"In which card game are dummy’s cards exposed?"},"o":{"sv":["Blackjack","Poker","Bridge","Uno"],"en":["Blackjack","Poker","Bridge","Uno"]},"c":2},
+{"cat":"sport","type":"mc","group":"sport9","q":{"sv":"I vilket kortspel finns färgbytarkort?","en":"In which card game can a wild card change the colour?"},"o":{"sv":["Blackjack","Poker","Bridge","Uno"],"en":["Blackjack","Poker","Bridge","Uno"]},"c":3},
+{"cat":"sport","type":"mc","group":"sport10","q":{"sv":"Vilken svensk förknippas med fem raka Wimbledontitlar i singel?","en":"Which Swede is known for five straight Wimbledon singles titles?"},"o":{"sv":["Björn Borg","Ingemar Stenmark","Jan-Ove Waldner","Peter Forsberg"],"en":["Björn Borg","Ingemar Stenmark","Jan-Ove Waldner","Peter Forsberg"]},"c":0},
+{"cat":"sport","type":"mc","group":"sport10","q":{"sv":"Vilken svensk förknippas med 86 världscupsegrar i alpin skidåkning?","en":"Which Swede is known for 86 Alpine skiing World Cup wins?"},"o":{"sv":["Björn Borg","Ingemar Stenmark","Jan-Ove Waldner","Peter Forsberg"],"en":["Björn Borg","Ingemar Stenmark","Jan-Ove Waldner","Peter Forsberg"]},"c":1},
+{"cat":"sport","type":"mc","group":"sport10","q":{"sv":"Vilken svensk förknippas med OS-guld i bordtennis 1992?","en":"Which Swede is known for Olympic table tennis gold in 1992?"},"o":{"sv":["Björn Borg","Ingemar Stenmark","Jan-Ove Waldner","Peter Forsberg"],"en":["Björn Borg","Ingemar Stenmark","Jan-Ove Waldner","Peter Forsberg"]},"c":2},
+{"cat":"sport","type":"mc","group":"sport10","q":{"sv":"Vilken svensk förknippas med en klassisk straff i Lillehammer 1994?","en":"Which Swede is known for an iconic shootout goal in Lillehammer in 1994?"},"o":{"sv":["Björn Borg","Ingemar Stenmark","Jan-Ove Waldner","Peter Forsberg"],"en":["Björn Borg","Ingemar Stenmark","Jan-Ove Waldner","Peter Forsberg"]},"c":3},
+{"cat":"sport","type":"blitz","q":{"sv":"En spelare som gör tre mål i en fotbollsmatch har gjort ett hattrick.","en":"A player scoring three goals in a football match has scored a hat-trick."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":0},
+{"cat":"sport","type":"blitz","q":{"sv":"OS-symbolen består av sex ringar.","en":"The Olympic symbol has six rings."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":1,"fact":{"sv":"Fem ringar i två rader.","en":"Five rings in two rows."}},
+{"cat":"sport","type":"blitz","q":{"sv":"I dart ger trippel 20 fler poäng än mitt i bullseye.","en":"In darts triple 20 beats the inner bull."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":0,"fact":{"sv":"Trippel 20 ger 60 poäng. Mitt i prick ger 50.","en":"Triple 20 scores 60. The inner bull scores 50."}},
+{"cat":"sport","type":"est","q":{"sv":"Hur många meter är ett maraton?","en":"How many metres are in a marathon?"},"o":{"sv":["42195"],"en":["42195"]},"c":0,"tol":10000},
+{"cat":"sport","type":"est","q":{"sv":"Hur många kilometer är det klassiska Vasaloppet?","en":"How many kilometres is the classic Vasaloppet ski race?"},"o":{"sv":["90"],"en":["90"]},"c":0,"tol":35},
+{"cat":"sport","type":"est","q":{"sv":"Hur många poäng ger ett maximalt snookerbreak utan friboll?","en":"How many points is a maximum snooker break without a free ball?"},"o":{"sv":["147"],"en":["147"]},"c":0,"tol":60},
+{"cat":"retro","type":"mc","group":"retro0","q":{"sv":"Vilket årtionde kom arkadspelet Pong?","en":"In which decade did the arcade game Pong debut?"},"o":{"sv":["1970-talet","1980-talet","1990-talet","2000-talet"],"en":["1970s","1980s","1990s","2000s"]},"c":0},
+{"cat":"retro","type":"mc","group":"retro0","q":{"sv":"Vilket årtionde kom första Game Boy?","en":"In which decade did the first Game Boy debut?"},"o":{"sv":["1970-talet","1980-talet","1990-talet","2000-talet"],"en":["1970s","1980s","1990s","2000s"]},"c":1},
+{"cat":"retro","type":"mc","group":"retro0","q":{"sv":"Vilket årtionde kom den första PlayStation?","en":"In which decade did the original PlayStation debut?"},"o":{"sv":["1970-talet","1980-talet","1990-talet","2000-talet"],"en":["1970s","1980s","1990s","2000s"]},"c":2},
+{"cat":"retro","type":"mc","group":"retro0","q":{"sv":"Vilket årtionde kom Nintendo Wii?","en":"In which decade did Nintendo Wii debut?"},"o":{"sv":["1970-talet","1980-talet","1990-talet","2000-talet"],"en":["1970s","1980s","1990s","2000s"]},"c":3},
+{"cat":"retro","type":"mc","group":"retro1","q":{"sv":"Vilket företag lanserade Walkman?","en":"Which company launched Walkman?"},"o":{"sv":["Sony","Apple","Nokia","Motorola"],"en":["Sony","Apple","Nokia","Motorola"]},"c":0},
+{"cat":"retro","type":"mc","group":"retro1","q":{"sv":"Vilket företag lanserade iPod?","en":"Which company launched iPod?"},"o":{"sv":["Sony","Apple","Nokia","Motorola"],"en":["Sony","Apple","Nokia","Motorola"]},"c":1},
+{"cat":"retro","type":"mc","group":"retro1","q":{"sv":"Vilket företag lanserade mobilen 3310?","en":"Which company launched the 3310 mobile phone?"},"o":{"sv":["Sony","Apple","Nokia","Motorola"],"en":["Sony","Apple","Nokia","Motorola"]},"c":2},
+{"cat":"retro","type":"mc","group":"retro1","q":{"sv":"Vilket företag lanserade viktelefonen Razr V3?","en":"Which company launched the Razr V3 flip phone?"},"o":{"sv":["Sony","Apple","Nokia","Motorola"],"en":["Sony","Apple","Nokia","Motorola"]},"c":3},
+{"cat":"retro","type":"mc","group":"retro2","q":{"sv":"Vad hette det japanska digitala husdjuret i ett litet ägg?","en":"What was the name of the Japanese virtual pet in a little egg?"},"o":{"sv":["Tamagotchi","Furby","Beyblade","Slinky"],"en":["Tamagotchi","Furby","Beyblade","Slinky"]},"c":0},
+{"cat":"retro","type":"mc","group":"retro2","q":{"sv":"Vad hette det pälsiga talande leksaksdjuret från 1998?","en":"What was the name of the furry talking toy launched in 1998?"},"o":{"sv":["Tamagotchi","Furby","Beyblade","Slinky"],"en":["Tamagotchi","Furby","Beyblade","Slinky"]},"c":1},
+{"cat":"retro","type":"mc","group":"retro2","q":{"sv":"Vad hette snurrorna som tävlade i en arena?","en":"What was the name of the spinning tops that battled in an arena?"},"o":{"sv":["Tamagotchi","Furby","Beyblade","Slinky"],"en":["Tamagotchi","Furby","Beyblade","Slinky"]},"c":2},
+{"cat":"retro","type":"mc","group":"retro2","q":{"sv":"Vad hette spiralleksaken som kunde gå i trappor?","en":"What was the name of the spring toy that could walk downstairs?"},"o":{"sv":["Tamagotchi","Furby","Beyblade","Slinky"],"en":["Tamagotchi","Furby","Beyblade","Slinky"]},"c":3},
+{"cat":"retro","type":"mc","group":"retro3","q":{"sv":"Vilken tjänst hade knuffar som skakade chattfönstret?","en":"Which service featured nudges that shook the chat window?"},"o":{"sv":["MSN Messenger","ICQ","Myspace","Twitter"],"en":["MSN Messenger","ICQ","Myspace","Twitter"]},"c":0},
+{"cat":"retro","type":"mc","group":"retro3","q":{"sv":"Vilken tjänst hade ljudet ”uh-oh” vid nya meddelanden?","en":"Which service featured the “uh-oh” incoming message sound?"},"o":{"sv":["MSN Messenger","ICQ","Myspace","Twitter"],"en":["MSN Messenger","ICQ","Myspace","Twitter"]},"c":1},
+{"cat":"retro","type":"mc","group":"retro3","q":{"sv":"Vilken tjänst hade en synlig topp åtta bland vänner?","en":"Which service featured a visible Top 8 friends list?"},"o":{"sv":["MSN Messenger","ICQ","Myspace","Twitter"],"en":["MSN Messenger","ICQ","Myspace","Twitter"]},"c":2},
+{"cat":"retro","type":"mc","group":"retro3","q":{"sv":"Vilken tjänst hade en gräns på 140 tecken för vanliga inlägg vid starten?","en":"Which service featured a 140-character limit for regular posts at launch?"},"o":{"sv":["MSN Messenger","ICQ","Myspace","Twitter"],"en":["MSN Messenger","ICQ","Myspace","Twitter"]},"c":3},
+{"cat":"retro","type":"mc","group":"retro4","q":{"sv":"Vem släppte danshiten What Is Love 1993?","en":"Who released the dance hit What Is Love in 1993?"},"o":{"sv":["Haddaway","Dr. Alban","Lou Bega","Eiffel 65"],"en":["Haddaway","Dr. Alban","Lou Bega","Eiffel 65"]},"c":0},
+{"cat":"retro","type":"mc","group":"retro4","q":{"sv":"Vem sjöng eurodancehiten It’s My Life 1992?","en":"Who sang the 1992 Eurodance hit It’s My Life?"},"o":{"sv":["Haddaway","Dr. Alban","Lou Bega","Eiffel 65"],"en":["Haddaway","Dr. Alban","Lou Bega","Eiffel 65"]},"c":1},
+{"cat":"retro","type":"mc","group":"retro4","q":{"sv":"Vem sjöng 90-talshiten Mambo No. 5?","en":"Who sang the 90s hit Mambo No. 5?"},"o":{"sv":["Haddaway","Dr. Alban","Lou Bega","Eiffel 65"],"en":["Haddaway","Dr. Alban","Lou Bega","Eiffel 65"]},"c":2},
+{"cat":"retro","type":"mc","group":"retro4","q":{"sv":"Vem sjöng 90-talshiten Blue (Da Ba Dee)?","en":"Who sang the 90s hit Blue (Da Ba Dee)?"},"o":{"sv":["Haddaway","Dr. Alban","Lou Bega","Eiffel 65"],"en":["Haddaway","Dr. Alban","Lou Bega","Eiffel 65"]},"c":3},
+{"cat":"retro","type":"mc","group":"retro5","q":{"sv":"Vad samlar spelaren på i Sonic the Hedgehog på Mega Drive?","en":"What does the player collect in Sonic the Hedgehog on the Mega Drive?"},"o":{"sv":["Ringar","Mynt","Små prickar","Bananer"],"en":["Rings","Coins","Dots","Bananas"]},"c":0},
+{"cat":"retro","type":"mc","group":"retro5","q":{"sv":"Vad samlar spelaren på i Super Mario Bros. på NES?","en":"What does the player collect in Super Mario Bros. on the NES?"},"o":{"sv":["Ringar","Mynt","Små prickar","Bananer"],"en":["Rings","Coins","Dots","Bananas"]},"c":1},
+{"cat":"retro","type":"mc","group":"retro5","q":{"sv":"Vad samlar spelaren på i klassiska Pac-Man?","en":"What does the player collect in classic Pac-Man?"},"o":{"sv":["Ringar","Mynt","Små prickar","Bananer"],"en":["Rings","Coins","Dots","Bananas"]},"c":2},
+{"cat":"retro","type":"mc","group":"retro5","q":{"sv":"Vilken frukt ger ett extra liv när du samlat hundra i Donkey Kong Country?","en":"Collect 100 of which fruit for an extra life in Donkey Kong Country?"},"o":{"sv":["Ringar","Mynt","Små prickar","Bananer"],"en":["Rings","Coins","Dots","Bananas"]},"c":3},
+{"cat":"retro","type":"mc","group":"retro6","q":{"sv":"Vilken serie hade en rollfigur som hette Dylan McKay?","en":"Which show had a character named Dylan McKay?"},"o":{"sv":["Beverly Hills 90210","Baywatch","Buffy","Arkiv X"],"en":["Beverly Hills 90210","Baywatch","Buffy the Vampire Slayer","The X-Files"]},"c":0},
+{"cat":"retro","type":"mc","group":"retro6","q":{"sv":"Vilken serie hade en rollfigur som hette Mitch Buchannon?","en":"Which show had a character named Mitch Buchannon?"},"o":{"sv":["Beverly Hills 90210","Baywatch","Buffy","Arkiv X"],"en":["Beverly Hills 90210","Baywatch","Buffy the Vampire Slayer","The X-Files"]},"c":1},
+{"cat":"retro","type":"mc","group":"retro6","q":{"sv":"Vilken serie hade en rollfigur som hette Willow Rosenberg?","en":"Which show had a character named Willow Rosenberg?"},"o":{"sv":["Beverly Hills 90210","Baywatch","Buffy","Arkiv X"],"en":["Beverly Hills 90210","Baywatch","Buffy the Vampire Slayer","The X-Files"]},"c":2},
+{"cat":"retro","type":"mc","group":"retro6","q":{"sv":"Vilken serie hade en rollfigur som hette Dana Scully?","en":"Which show had a character named Dana Scully?"},"o":{"sv":["Beverly Hills 90210","Baywatch","Buffy","Arkiv X"],"en":["Beverly Hills 90210","Baywatch","Buffy the Vampire Slayer","The X-Files"]},"c":3},
+{"cat":"retro","type":"mc","group":"retro7","q":{"sv":"Vad använde man främst en VHS-bandspelare till?","en":"What was the main use of a VHS recorder?"},"o":{"sv":["Spela in tv","Spara datorfiler","Lyssna på cd på språng","Ta emot korta meddelanden"],"en":["Recording TV","Storing computer files","Playing CDs on the go","Receiving short messages"]},"c":0},
+{"cat":"retro","type":"mc","group":"retro7","q":{"sv":"Vad använde man främst en diskett till?","en":"What was the main use of a floppy disk?"},"o":{"sv":["Spela in tv","Spara datorfiler","Lyssna på cd på språng","Ta emot korta meddelanden"],"en":["Recording TV","Storing computer files","Playing CDs on the go","Receiving short messages"]},"c":1},
+{"cat":"retro","type":"mc","group":"retro7","q":{"sv":"Vad använde man främst en Discman till?","en":"What was the main use of a Discman?"},"o":{"sv":["Spela in tv","Spara datorfiler","Lyssna på cd på språng","Ta emot korta meddelanden"],"en":["Recording TV","Storing computer files","Playing CDs on the go","Receiving short messages"]},"c":2},
+{"cat":"retro","type":"mc","group":"retro7","q":{"sv":"Vad använde man främst en personsökare till?","en":"What was the main use of a pager?"},"o":{"sv":["Spela in tv","Spara datorfiler","Lyssna på cd på språng","Ta emot korta meddelanden"],"en":["Recording TV","Storing computer files","Playing CDs on the go","Receiving short messages"]},"c":3},
+{"cat":"retro","type":"mc","group":"retro8","q":{"sv":"Vilken film från 80-talet har en cykeltur framför månen?","en":"Which 80s film features a bike ride across the moon?"},"o":{"sv":["E.T.","Dirty Dancing","Ghostbusters","Top Gun"],"en":["E.T.","Dirty Dancing","Ghostbusters","Top Gun"]},"c":0},
+{"cat":"retro","type":"mc","group":"retro8","q":{"sv":"Vilken film från 80-talet har ett berömt danslyft i finalen?","en":"Which 80s film features a famous dance lift in the finale?"},"o":{"sv":["E.T.","Dirty Dancing","Ghostbusters","Top Gun"],"en":["E.T.","Dirty Dancing","Ghostbusters","Top Gun"]},"c":1},
+{"cat":"retro","type":"mc","group":"retro8","q":{"sv":"Vilken film från 80-talet har ett jättelikt marshmallowmonster?","en":"Which 80s film features a giant marshmallow monster?"},"o":{"sv":["E.T.","Dirty Dancing","Ghostbusters","Top Gun"],"en":["E.T.","Dirty Dancing","Ghostbusters","Top Gun"]},"c":2},
+{"cat":"retro","type":"mc","group":"retro8","q":{"sv":"Vilken film från 80-talet har en volleybollmatch med stridspiloter?","en":"Which 80s film features a volleyball game with fighter pilots?"},"o":{"sv":["E.T.","Dirty Dancing","Ghostbusters","Top Gun"],"en":["E.T.","Dirty Dancing","Ghostbusters","Top Gun"]},"c":3},
+{"cat":"retro","type":"mc","group":"retro9","q":{"sv":"Vilken grupp slog igenom med Wannabe?","en":"Which group broke through with Wannabe?"},"o":{"sv":["Spice Girls","Backstreet Boys","NSYNC","Take That"],"en":["Spice Girls","Backstreet Boys","NSYNC","Take That"]},"c":0},
+{"cat":"retro","type":"mc","group":"retro9","q":{"sv":"Vilken grupp slog igenom med We’ve Got It Goin’ On?","en":"Which group broke through with We’ve Got It Goin’ On?"},"o":{"sv":["Spice Girls","Backstreet Boys","NSYNC","Take That"],"en":["Spice Girls","Backstreet Boys","NSYNC","Take That"]},"c":1},
+{"cat":"retro","type":"mc","group":"retro9","q":{"sv":"Vilken grupp slog igenom med I Want You Back?","en":"Which group broke through with I Want You Back?"},"o":{"sv":["Spice Girls","Backstreet Boys","NSYNC","Take That"],"en":["Spice Girls","Backstreet Boys","NSYNC","Take That"]},"c":2},
+{"cat":"retro","type":"mc","group":"retro9","q":{"sv":"Vilken grupp slog igenom med en cover av It Only Takes a Minute?","en":"Which group broke through with a cover of It Only Takes a Minute?"},"o":{"sv":["Spice Girls","Backstreet Boys","NSYNC","Take That"],"en":["Spice Girls","Backstreet Boys","NSYNC","Take That"]},"c":3},
+{"cat":"retro","type":"mc","group":"retro10","q":{"sv":"Vilken händelse inträffade 1989?","en":"Which event happened in 1989?"},"o":{"sv":["Berlinmurens fall","Svenskt VM-brons i herrfotboll","Lanseringen av Windows XP","Eurosedlar började användas"],"en":["The fall of the Berlin Wall","Sweden’s men winning World Cup bronze","The launch of Windows XP","Euro banknotes entered circulation"]},"c":0},
+{"cat":"retro","type":"mc","group":"retro10","q":{"sv":"Vilken händelse inträffade 1994?","en":"Which event happened in 1994?"},"o":{"sv":["Berlinmurens fall","Svenskt VM-brons i herrfotboll","Lanseringen av Windows XP","Eurosedlar började användas"],"en":["The fall of the Berlin Wall","Sweden’s men winning World Cup bronze","The launch of Windows XP","Euro banknotes entered circulation"]},"c":1},
+{"cat":"retro","type":"mc","group":"retro10","q":{"sv":"Vilken händelse inträffade 2001?","en":"Which event happened in 2001?"},"o":{"sv":["Berlinmurens fall","Svenskt VM-brons i herrfotboll","Lanseringen av Windows XP","Eurosedlar började användas"],"en":["The fall of the Berlin Wall","Sweden’s men winning World Cup bronze","The launch of Windows XP","Euro banknotes entered circulation"]},"c":2},
+{"cat":"retro","type":"mc","group":"retro10","q":{"sv":"Vilken händelse inträffade 2002?","en":"Which event happened in 2002?"},"o":{"sv":["Berlinmurens fall","Svenskt VM-brons i herrfotboll","Lanseringen av Windows XP","Eurosedlar började användas"],"en":["The fall of the Berlin Wall","Sweden’s men winning World Cup bronze","The launch of Windows XP","Euro banknotes entered circulation"]},"c":3},
+{"cat":"retro","type":"blitz","q":{"sv":"DVD kom före Blu-ray.","en":"DVD came before Blu-ray."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":0},
+{"cat":"retro","type":"blitz","q":{"sv":"Den första iPhonen hade ett fysiskt bokstavstangentbord.","en":"The first iPhone had a physical letter keyboard."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":1},
+{"cat":"retro","type":"blitz","q":{"sv":"En LP spelas normalt med lägre varvtal än en vinylsingel på 45 varv.","en":"An LP normally spins more slowly than a 45 rpm single."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":0},
+{"cat":"retro","type":"est","q":{"sv":"Vilket år började den första iPhonen säljas i USA?","en":"What year did the first iPhone go on sale in the US?"},"o":{"sv":["2007"],"en":["2007"]},"c":0,"tol":9},
+{"cat":"retro","type":"est","q":{"sv":"Hur många tecken rymmer ett enkelt sms med GSM","en":"Hur många tecken rymmer ett enkelt sms med GSM"},"o":{"sv":["160"],"en":["160"]},"c":0,"tol":80},
+{"cat":"retro","type":"est","q":{"sv":"Vilket år grundades Google som företag?","en":"What year was Google incorporated?"},"o":{"sv":["1998"],"en":["1998"]},"c":0,"tol":10},
+{"cat":"natur","type":"mc","group":"natur0","q":{"sv":"Vilket är det största djuret som lever i dag?","en":"Which animal is the largest living animal?"},"o":{"sv":["Blåval","Gepard","Pilgrimsfalk","Giraff"],"en":["Blue whale","Cheetah","Peregrine falcon","Giraffe"]},"c":0},
+{"cat":"natur","type":"mc","group":"natur0","q":{"sv":"Vilket djur är snabbast på land över korta sträckor?","en":"Which animal is fastest on land over short distances?"},"o":{"sv":["Blåval","Gepard","Pilgrimsfalk","Giraff"],"en":["Blue whale","Cheetah","Peregrine falcon","Giraffe"]},"c":1},
+{"cat":"natur","type":"mc","group":"natur0","q":{"sv":"Vilket djur slår hastighetsrekord i störtdykning?","en":"Which animal sets speed records in a dive?"},"o":{"sv":["Blåval","Gepard","Pilgrimsfalk","Giraff"],"en":["Blue whale","Cheetah","Peregrine falcon","Giraffe"]},"c":2},
+{"cat":"natur","type":"mc","group":"natur0","q":{"sv":"Vilket djur är världens högsta nu levande djur?","en":"Which animal is the tallest living animal?"},"o":{"sv":["Blåval","Gepard","Pilgrimsfalk","Giraff"],"en":["Blue whale","Cheetah","Peregrine falcon","Giraffe"]},"c":3},
+{"cat":"natur","type":"mc","group":"natur1","q":{"sv":"Vilket djur lever vilt i Madagaskars skogar?","en":"Which animal is native to the forests of Madagascar?"},"o":{"sv":["Lemur","Koala","Jättepanda","Orangutang"],"en":["Lemur","Koala","Giant panda","Orangutan"]},"c":0},
+{"cat":"natur","type":"mc","group":"natur1","q":{"sv":"Vilket djur lever vilt i östra Australiens eukalyptusskogar?","en":"Which animal is native to the eucalyptus forests of eastern Australia?"},"o":{"sv":["Lemur","Koala","Jättepanda","Orangutang"],"en":["Lemur","Koala","Giant panda","Orangutan"]},"c":1},
+{"cat":"natur","type":"mc","group":"natur1","q":{"sv":"Vilket djur lever vilt i Kinas bambuskogar?","en":"Which animal is native to the bamboo forests of China?"},"o":{"sv":["Lemur","Koala","Jättepanda","Orangutang"],"en":["Lemur","Koala","Giant panda","Orangutan"]},"c":2},
+{"cat":"natur","type":"mc","group":"natur1","q":{"sv":"Vilket djur lever vilt i Borneos regnskog?","en":"Which animal is native to the rainforests of Borneo?"},"o":{"sv":["Lemur","Koala","Jättepanda","Orangutang"],"en":["Lemur","Koala","Giant panda","Orangutan"]},"c":3},
+{"cat":"natur","type":"mc","group":"natur2","q":{"sv":"Vilken fågel lägger ofta ägg i andra småfåglars bon i Sverige?","en":"Which bird often lays eggs in other songbirds’ nests in Sweden?"},"o":{"sv":["Göken","Strutsen","Kejsarpingvinen","Kolibrin"],"en":["Cuckoo","Ostrich","Emperor penguin","Hummingbird"]},"c":0},
+{"cat":"natur","type":"mc","group":"natur2","q":{"sv":"Vilken fågel lägger de största äggen bland nu levande fåglar?","en":"Which bird lays the largest eggs of any living bird?"},"o":{"sv":["Göken","Strutsen","Kejsarpingvinen","Kolibrin"],"en":["Cuckoo","Ostrich","Emperor penguin","Hummingbird"]},"c":1},
+{"cat":"natur","type":"mc","group":"natur2","q":{"sv":"Vilken fågel ruvar ett ägg på fötterna under vintern i Antarktis?","en":"Which bird incubates an egg on its feet in the Antarctic winter?"},"o":{"sv":["Göken","Strutsen","Kejsarpingvinen","Kolibrin"],"en":["Cuckoo","Ostrich","Emperor penguin","Hummingbird"]},"c":2},
+{"cat":"natur","type":"mc","group":"natur2","q":{"sv":"Vilken fågel kan flyga baklänges medan den dricker nektar?","en":"Which bird can fly backwards while feeding on nectar?"},"o":{"sv":["Göken","Strutsen","Kejsarpingvinen","Kolibrin"],"en":["Cuckoo","Ostrich","Emperor penguin","Hummingbird"]},"c":3},
+{"cat":"natur","type":"mc","group":"natur3","q":{"sv":"Vad kallas en unge till en häst?","en":"What is a young horse called?"},"o":{"sv":["Föl","Kid","Kulting","Kalv"],"en":["Foal","Fawn","Piglet","Calf"]},"c":0},
+{"cat":"natur","type":"mc","group":"natur3","q":{"sv":"Vad kallas en unge till ett rådjur?","en":"What is a young roe deer called?"},"o":{"sv":["Föl","Kid","Kulting","Kalv"],"en":["Foal","Fawn","Piglet","Calf"]},"c":1},
+{"cat":"natur","type":"mc","group":"natur3","q":{"sv":"Vad kallas en unge till ett vildsvin?","en":"What is a young wild boar called?"},"o":{"sv":["Föl","Kid","Kulting","Kalv"],"en":["Foal","Fawn","Piglet","Calf"]},"c":2},
+{"cat":"natur","type":"mc","group":"natur3","q":{"sv":"Vad kallas en unge till en älg?","en":"What is a young moose called?"},"o":{"sv":["Föl","Kid","Kulting","Kalv"],"en":["Foal","Fawn","Piglet","Calf"]},"c":3},
+{"cat":"natur","type":"mc","group":"natur4","q":{"sv":"Vilket träd har ollon i små skålar?","en":"Which tree has acorns in little cups?"},"o":{"sv":["Ek","Lönn","Björk","Hästkastanj"],"en":["Oak","Maple","Birch","Horse chestnut"]},"c":0},
+{"cat":"natur","type":"mc","group":"natur4","q":{"sv":"Vilket träd har vingade frön i par som snurrar ned?","en":"Which tree has paired winged seeds that spin down?"},"o":{"sv":["Ek","Lönn","Björk","Hästkastanj"],"en":["Oak","Maple","Birch","Horse chestnut"]},"c":1},
+{"cat":"natur","type":"mc","group":"natur4","q":{"sv":"Vilket träd har ofta vit bark med mörka streck?","en":"Which tree has often white bark with dark markings?"},"o":{"sv":["Ek","Lönn","Björk","Hästkastanj"],"en":["Oak","Maple","Birch","Horse chestnut"]},"c":2},
+{"cat":"natur","type":"mc","group":"natur4","q":{"sv":"Vilket träd har blanka bruna frön i taggiga gröna skal?","en":"Which tree has shiny brown conkers in spiky green cases?"},"o":{"sv":["Ek","Lönn","Björk","Hästkastanj"],"en":["Oak","Maple","Birch","Horse chestnut"]},"c":3},
+{"cat":"natur","type":"mc","group":"natur5","q":{"sv":"Vilken planet har månarna Phobos och Deimos?","en":"Which planet has the moons Phobos and Deimos?"},"o":{"sv":["Mars","Jupiter","Saturnus","Venus"],"en":["Mars","Jupiter","Saturn","Venus"]},"c":0},
+{"cat":"natur","type":"mc","group":"natur5","q":{"sv":"Vilken planet har den stora röda fläcken?","en":"Which planet has the Great Red Spot?"},"o":{"sv":["Mars","Jupiter","Saturnus","Venus"],"en":["Mars","Jupiter","Saturn","Venus"]},"c":1},
+{"cat":"natur","type":"mc","group":"natur5","q":{"sv":"Vilken planet har månen Titan?","en":"Which planet has the moon Titan?"},"o":{"sv":["Mars","Jupiter","Saturnus","Venus"],"en":["Mars","Jupiter","Saturn","Venus"]},"c":2},
+{"cat":"natur","type":"mc","group":"natur5","q":{"sv":"Vilken planet har ett dygn från rotation som är längre än dess år?","en":"Which planet has a rotation period longer than its year?"},"o":{"sv":["Mars","Jupiter","Saturnus","Venus"],"en":["Mars","Jupiter","Saturn","Venus"]},"c":3},
+{"cat":"natur","type":"mc","group":"natur6","q":{"sv":"Vilket djur bygger dammar av grenar?","en":"Which animal builds dams from branches?"},"o":{"sv":["Bäver","Utter","Igelkott","Mullvad"],"en":["Beaver","Otter","Hedgehog","Mole"]},"c":0},
+{"cat":"natur","type":"mc","group":"natur6","q":{"sv":"Vilket djur tillhör mårddjuren och har simhud mellan tårna?","en":"Which animal is a web-footed member of the weasel family?"},"o":{"sv":["Bäver","Utter","Igelkott","Mullvad"],"en":["Beaver","Otter","Hedgehog","Mole"]},"c":1},
+{"cat":"natur","type":"mc","group":"natur6","q":{"sv":"Vilket djur rullar ihop sig till ett taggigt klot?","en":"Which animal curls into a spiny ball?"},"o":{"sv":["Bäver","Utter","Igelkott","Mullvad"],"en":["Beaver","Otter","Hedgehog","Mole"]},"c":2},
+{"cat":"natur","type":"mc","group":"natur6","q":{"sv":"Vilket djur lämnar små jordhögar efter sitt grävande?","en":"Which animal leaves little mounds of soil as it tunnels?"},"o":{"sv":["Bäver","Utter","Igelkott","Mullvad"],"en":["Beaver","Otter","Hedgehog","Mole"]},"c":3},
+{"cat":"natur","type":"mc","group":"natur7","q":{"sv":"Vad heter magma som nått markytan?","en":"What is magma that has reached the surface called?"},"o":{"sv":["Lava","Glaciär","Gejser","Fjord"],"en":["Lava","Glacier","Geyser","Fjord"]},"c":0},
+{"cat":"natur","type":"mc","group":"natur7","q":{"sv":"Vad heter en landbaserad ismassa som rör sig av sin egen tyngd?","en":"What is a mass of ice on land moving under its own weight called?"},"o":{"sv":["Lava","Glaciär","Gejser","Fjord"],"en":["Lava","Glacier","Geyser","Fjord"]},"c":1},
+{"cat":"natur","type":"mc","group":"natur7","q":{"sv":"Vad heter en het källa som sprutar vatten i utbrott?","en":"What is a hot spring that erupts in jets of water called?"},"o":{"sv":["Lava","Glaciär","Gejser","Fjord"],"en":["Lava","Glacier","Geyser","Fjord"]},"c":2},
+{"cat":"natur","type":"mc","group":"natur7","q":{"sv":"Vad kallas en havsvik i en dal som en glaciär har format?","en":"What is a sea inlet in a glacier-carved valley called?"},"o":{"sv":["Lava","Glaciär","Gejser","Fjord"],"en":["Lava","Glacier","Geyser","Fjord"]},"c":3},
+{"cat":"natur","type":"mc","group":"natur8","q":{"sv":"Vilket djur har tre hjärtan och åtta armar?","en":"Which animal has three hearts and eight arms?"},"o":{"sv":["Åttaarmad bläckfisk","Sjöhäst","Narval","Späckhuggare"],"en":["Octopus","Seahorse","Narwhal","Orca"]},"c":0},
+{"cat":"natur","type":"mc","group":"natur8","q":{"sv":"Vilket djur har en hane som blir gravid?","en":"Which animal has males that become pregnant?"},"o":{"sv":["Åttaarmad bläckfisk","Sjöhäst","Narval","Späckhuggare"],"en":["Octopus","Seahorse","Narwhal","Orca"]},"c":1},
+{"cat":"natur","type":"mc","group":"natur8","q":{"sv":"Vilket djur har ofta en lång spiralvriden tand?","en":"Which animal often has a long spiral tusk?"},"o":{"sv":["Åttaarmad bläckfisk","Sjöhäst","Narval","Späckhuggare"],"en":["Octopus","Seahorse","Narwhal","Orca"]},"c":2},
+{"cat":"natur","type":"mc","group":"natur8","q":{"sv":"Vilket djur är den största arten i delfinfamiljen?","en":"Which animal is the largest member of the dolphin family?"},"o":{"sv":["Åttaarmad bläckfisk","Sjöhäst","Narval","Späckhuggare"],"en":["Octopus","Seahorse","Narwhal","Orca"]},"c":3},
+{"cat":"natur","type":"mc","group":"natur9","q":{"sv":"Vilket djur förknippas med en dans som visar vägen till mat?","en":"Which animal is associated with a dance indicating the way to food?"},"o":{"sv":["Honungsbi","Silkesfjäril","Eldfluga","Dyngbagge"],"en":["Honeybee","Silkworm moth","Firefly","Dung beetle"]},"c":0},
+{"cat":"natur","type":"mc","group":"natur9","q":{"sv":"Vilket djur förknippas med kokonger som ger långa textilfibrer?","en":"Which animal is associated with cocoons yielding long textile fibres?"},"o":{"sv":["Honungsbi","Silkesfjäril","Eldfluga","Dyngbagge"],"en":["Honeybee","Silkworm moth","Firefly","Dung beetle"]},"c":1},
+{"cat":"natur","type":"mc","group":"natur9","q":{"sv":"Vilket djur förknippas med blinkande ljus för att locka en partner?","en":"Which animal is associated with flashes of light to attract a mate?"},"o":{"sv":["Honungsbi","Silkesfjäril","Eldfluga","Dyngbagge"],"en":["Honeybee","Silkworm moth","Firefly","Dung beetle"]},"c":2},
+{"cat":"natur","type":"mc","group":"natur9","q":{"sv":"Vilket djur förknippas med bollar av spillning som rullas iväg?","en":"Which animal is associated with rolling away balls of manure?"},"o":{"sv":["Honungsbi","Silkesfjäril","Eldfluga","Dyngbagge"],"en":["Honeybee","Silkworm moth","Firefly","Dung beetle"]},"c":3},
+{"cat":"natur","type":"mc","group":"natur10","q":{"sv":"Vilken växt ger oss saffran?","en":"Which plant gives us saffron?"},"o":{"sv":["Krokus","Orkidé","Vallmo","Kakaoträd"],"en":["Crocus","Orchid","Poppy","Cacao tree"]},"c":0},
+{"cat":"natur","type":"mc","group":"natur10","q":{"sv":"Vilken växt ger oss vanilj?","en":"Which plant gives us vanilla?"},"o":{"sv":["Krokus","Orkidé","Vallmo","Kakaoträd"],"en":["Crocus","Orchid","Poppy","Cacao tree"]},"c":1},
+{"cat":"natur","type":"mc","group":"natur10","q":{"sv":"Vilken växt ger oss de små blåsvarta fröna på frallor?","en":"Which plant gives us tiny blue-black seeds on bread rolls?"},"o":{"sv":["Krokus","Orkidé","Vallmo","Kakaoträd"],"en":["Crocus","Orchid","Poppy","Cacao tree"]},"c":2},
+{"cat":"natur","type":"mc","group":"natur10","q":{"sv":"Vilken växt ger oss bönorna i choklad?","en":"Which plant gives us the beans in chocolate?"},"o":{"sv":["Krokus","Orkidé","Vallmo","Kakaoträd"],"en":["Crocus","Orchid","Poppy","Cacao tree"]},"c":3},
+{"cat":"natur","type":"blitz","q":{"sv":"Fladdermöss är däggdjur.","en":"Bats are mammals."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":0},
+{"cat":"natur","type":"blitz","q":{"sv":"Isbjörnar och kejsarpingviner möts naturligt på samma havsis.","en":"Polar bears and emperor penguins naturally share the same sea ice."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":1,"fact":{"sv":"Isbjörnar lever i Arktis och kejsarpingviner i Antarktis.","en":"Polar bears live in the Arctic and emperor penguins in Antarctica."}},
+{"cat":"natur","type":"blitz","q":{"sv":"Hajar har ett skelett av ben som vi.","en":"Sharks have bony skeletons like ours."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":1,"fact":{"sv":"Hajens skelett består av brosk.","en":"Shark skeletons are made of cartilage."}},
+{"cat":"natur","type":"est","q":{"sv":"Hur många ögon har de flesta spindlar?","en":"How many eyes do most spiders have?"},"o":{"sv":["8"],"en":["8"]},"c":0,"tol":5},
+{"cat":"natur","type":"est","q":{"sv":"Hur långt är det i snitt mellan jordens och månens centrum, i kilometer?","en":"What is the average Earth–Moon distance in kilometres, centre to centre?"},"o":{"sv":["384400"],"en":["384400"]},"c":0,"tol":200000},
+{"cat":"natur","type":"est","q":{"sv":"Hur många jorddygn tar ett varv runt solen för Mars, avrundat till hela dygn?","en":"How many Earth days does Mars take to orbit the Sun, rounded to the nearest day?"},"o":{"sv":["687"],"en":["687"]},"c":0,"tol":300},
+{"cat":"kultur","type":"mc","group":"kultur0","q":{"sv":"Vem skrev Stolthet och fördom?","en":"Who wrote Pride and Prejudice?"},"o":{"sv":["Jane Austen","Emily Brontë","Charlotte Brontë","Mary Shelley"],"en":["Jane Austen","Emily Brontë","Charlotte Brontë","Mary Shelley"]},"c":0},
+{"cat":"kultur","type":"mc","group":"kultur0","q":{"sv":"Vem skrev Svindlande höjder?","en":"Who wrote Wuthering Heights?"},"o":{"sv":["Jane Austen","Emily Brontë","Charlotte Brontë","Mary Shelley"],"en":["Jane Austen","Emily Brontë","Charlotte Brontë","Mary Shelley"]},"c":1},
+{"cat":"kultur","type":"mc","group":"kultur0","q":{"sv":"Vem skrev Jane Eyre?","en":"Who wrote Jane Eyre?"},"o":{"sv":["Jane Austen","Emily Brontë","Charlotte Brontë","Mary Shelley"],"en":["Jane Austen","Emily Brontë","Charlotte Brontë","Mary Shelley"]},"c":2},
+{"cat":"kultur","type":"mc","group":"kultur0","q":{"sv":"Vem skrev Frankenstein?","en":"Who wrote Frankenstein?"},"o":{"sv":["Jane Austen","Emily Brontë","Charlotte Brontë","Mary Shelley"],"en":["Jane Austen","Emily Brontë","Charlotte Brontë","Mary Shelley"]},"c":3},
+{"cat":"kultur","type":"mc","group":"kultur1","q":{"sv":"Vilken detektiv bor eller arbetar i Ystad?","en":"Which detective lives or works in Ystad?"},"o":{"sv":["Kurt Wallander","Kommissarie Morse","Harry Hole","Maigret"],"en":["Kurt Wallander","Inspector Morse","Harry Hole","Maigret"]},"c":0},
+{"cat":"kultur","type":"mc","group":"kultur1","q":{"sv":"Vilken detektiv bor eller arbetar i Oxford?","en":"Which detective lives or works in Oxford?"},"o":{"sv":["Kurt Wallander","Kommissarie Morse","Harry Hole","Maigret"],"en":["Kurt Wallander","Inspector Morse","Harry Hole","Maigret"]},"c":1},
+{"cat":"kultur","type":"mc","group":"kultur1","q":{"sv":"Vilken detektiv bor eller arbetar i Oslo?","en":"Which detective lives or works in Oslo?"},"o":{"sv":["Kurt Wallander","Kommissarie Morse","Harry Hole","Maigret"],"en":["Kurt Wallander","Inspector Morse","Harry Hole","Maigret"]},"c":2},
+{"cat":"kultur","type":"mc","group":"kultur1","q":{"sv":"Vilken detektiv bor eller arbetar i Paris?","en":"Which detective lives or works in Paris?"},"o":{"sv":["Kurt Wallander","Kommissarie Morse","Harry Hole","Maigret"],"en":["Kurt Wallander","Inspector Morse","Harry Hole","Maigret"]},"c":3},
+{"cat":"kultur","type":"mc","group":"kultur2","q":{"sv":"Vem målade Skriet?","en":"Who painted The Scream?"},"o":{"sv":["Edvard Munch","Vincent van Gogh","Pablo Picasso","Claude Monet"],"en":["Edvard Munch","Vincent van Gogh","Pablo Picasso","Claude Monet"]},"c":0},
+{"cat":"kultur","type":"mc","group":"kultur2","q":{"sv":"Vem målade Stjärnenatt?","en":"Who painted The Starry Night?"},"o":{"sv":["Edvard Munch","Vincent van Gogh","Pablo Picasso","Claude Monet"],"en":["Edvard Munch","Vincent van Gogh","Pablo Picasso","Claude Monet"]},"c":1},
+{"cat":"kultur","type":"mc","group":"kultur2","q":{"sv":"Vem målade Guernica?","en":"Who painted Guernica?"},"o":{"sv":["Edvard Munch","Vincent van Gogh","Pablo Picasso","Claude Monet"],"en":["Edvard Munch","Vincent van Gogh","Pablo Picasso","Claude Monet"]},"c":2},
+{"cat":"kultur","type":"mc","group":"kultur2","q":{"sv":"Vem målade en berömd serie med näckrosor?","en":"Who painted a famous water lily series?"},"o":{"sv":["Edvard Munch","Vincent van Gogh","Pablo Picasso","Claude Monet"],"en":["Edvard Munch","Vincent van Gogh","Pablo Picasso","Claude Monet"]},"c":3},
+{"cat":"kultur","type":"mc","group":"kultur3","q":{"sv":"I vilken stad ligger Pradomuseet?","en":"Which city is home to the Prado Museum?"},"o":{"sv":["Madrid","Paris","London","New York"],"en":["Madrid","Paris","London","New York"]},"c":0},
+{"cat":"kultur","type":"mc","group":"kultur3","q":{"sv":"I vilken stad ligger Louvren?","en":"Which city is home to the Louvre?"},"o":{"sv":["Madrid","Paris","London","New York"],"en":["Madrid","Paris","London","New York"]},"c":1},
+{"cat":"kultur","type":"mc","group":"kultur3","q":{"sv":"I vilken stad ligger Tate Modern?","en":"Which city is home to Tate Modern?"},"o":{"sv":["Madrid","Paris","London","New York"],"en":["Madrid","Paris","London","New York"]},"c":2},
+{"cat":"kultur","type":"mc","group":"kultur3","q":{"sv":"I vilken stad ligger Guggenheimmuseet på Fifth Avenue?","en":"Which city is home to the Guggenheim Museum on Fifth Avenue?"},"o":{"sv":["Madrid","Paris","London","New York"],"en":["Madrid","Paris","London","New York"]},"c":3},
+{"cat":"kultur","type":"mc","group":"kultur4","q":{"sv":"Vilken musikal innehåller ABBA-låten Dancing Queen?","en":"Which musical features the ABBA song Dancing Queen?"},"o":{"sv":["Mamma Mia!","Cats","Les Misérables","Grease"],"en":["Mamma Mia!","Cats","Les Misérables","Grease"]},"c":0},
+{"cat":"kultur","type":"mc","group":"kultur4","q":{"sv":"Vilken musikal innehåller Memory?","en":"Which musical features Memory?"},"o":{"sv":["Mamma Mia!","Cats","Les Misérables","Grease"],"en":["Mamma Mia!","Cats","Les Misérables","Grease"]},"c":1},
+{"cat":"kultur","type":"mc","group":"kultur4","q":{"sv":"Vilken musikal innehåller I Dreamed a Dream?","en":"Which musical features I Dreamed a Dream?"},"o":{"sv":["Mamma Mia!","Cats","Les Misérables","Grease"],"en":["Mamma Mia!","Cats","Les Misérables","Grease"]},"c":2},
+{"cat":"kultur","type":"mc","group":"kultur4","q":{"sv":"Vilken musikal innehåller Summer Nights?","en":"Which musical features Summer Nights?"},"o":{"sv":["Mamma Mia!","Cats","Les Misérables","Grease"],"en":["Mamma Mia!","Cats","Les Misérables","Grease"]},"c":3},
+{"cat":"kultur","type":"mc","group":"kultur5","q":{"sv":"I vilken berättelse hittar vi en kanin med fickur?","en":"Which story features a rabbit with a pocket watch?"},"o":{"sv":["Alice i Underlandet","Peter Pan","Trollkarlen från Oz","Pinocchio"],"en":["Alice in Wonderland","Peter Pan","The Wizard of Oz","Pinocchio"]},"c":0},
+{"cat":"kultur","type":"mc","group":"kultur5","q":{"sv":"En tickande krokodil närmar sig. I vilken berättelse är det dåliga nyheter för en kapten?","en":"A ticking crocodile approaches. In which story is that bad news for a captain?"},"o":{"sv":["Alice i Underlandet","Peter Pan","Trollkarlen från Oz","Pinocchio"],"en":["Alice in Wonderland","Peter Pan","The Wizard of Oz","Pinocchio"]},"c":1},
+{"cat":"kultur","type":"mc","group":"kultur5","q":{"sv":"I vilken berättelse hittar vi en gul tegelväg?","en":"Which story features a yellow brick road?"},"o":{"sv":["Alice i Underlandet","Peter Pan","Trollkarlen från Oz","Pinocchio"],"en":["Alice in Wonderland","Peter Pan","The Wizard of Oz","Pinocchio"]},"c":2},
+{"cat":"kultur","type":"mc","group":"kultur5","q":{"sv":"I vilken berättelse hittar vi en trädocka vars näsa växer?","en":"Which story features a wooden puppet whose nose grows?"},"o":{"sv":["Alice i Underlandet","Peter Pan","Trollkarlen från Oz","Pinocchio"],"en":["Alice in Wonderland","Peter Pan","The Wizard of Oz","Pinocchio"]},"c":3},
+{"cat":"kultur","type":"mc","group":"kultur6","q":{"sv":"Vilken gud i grekisk mytologi förknippas med en treudd och havet?","en":"Which Greek god is associated with a trident and the sea?"},"o":{"sv":["Poseidon","Zeus","Hermes","Hades"],"en":["Poseidon","Zeus","Hermes","Hades"]},"c":0},
+{"cat":"kultur","type":"mc","group":"kultur6","q":{"sv":"Vilken gud i grekisk mytologi förknippas med åskviggar och Olympen?","en":"Which Greek god is associated with thunderbolts and Olympus?"},"o":{"sv":["Poseidon","Zeus","Hermes","Hades"],"en":["Poseidon","Zeus","Hermes","Hades"]},"c":1},
+{"cat":"kultur","type":"mc","group":"kultur6","q":{"sv":"Vilken gud i grekisk mytologi förknippas med vingade sandaler och budskap?","en":"Which Greek god is associated with winged sandals and messages?"},"o":{"sv":["Poseidon","Zeus","Hermes","Hades"],"en":["Poseidon","Zeus","Hermes","Hades"]},"c":2},
+{"cat":"kultur","type":"mc","group":"kultur6","q":{"sv":"Vilken gud i grekisk mytologi förknippas med underjorden och hunden Kerberos?","en":"Which Greek god is associated with the underworld and the dog Cerberus?"},"o":{"sv":["Poseidon","Zeus","Hermes","Hades"],"en":["Poseidon","Zeus","Hermes","Hades"]},"c":3},
+{"cat":"kultur","type":"mc","group":"kultur7","q":{"sv":"Vem skapade Hercule Poirot?","en":"Who created Hercule Poirot?"},"o":{"sv":["Agatha Christie","Arthur Conan Doyle","Ian Fleming","Bram Stoker"],"en":["Agatha Christie","Arthur Conan Doyle","Ian Fleming","Bram Stoker"]},"c":0},
+{"cat":"kultur","type":"mc","group":"kultur7","q":{"sv":"Vem skapade Sherlock Holmes?","en":"Who created Sherlock Holmes?"},"o":{"sv":["Agatha Christie","Arthur Conan Doyle","Ian Fleming","Bram Stoker"],"en":["Agatha Christie","Arthur Conan Doyle","Ian Fleming","Bram Stoker"]},"c":1},
+{"cat":"kultur","type":"mc","group":"kultur7","q":{"sv":"Vem skapade James Bond?","en":"Who created James Bond?"},"o":{"sv":["Agatha Christie","Arthur Conan Doyle","Ian Fleming","Bram Stoker"],"en":["Agatha Christie","Arthur Conan Doyle","Ian Fleming","Bram Stoker"]},"c":2},
+{"cat":"kultur","type":"mc","group":"kultur7","q":{"sv":"Vem skapade greve Dracula i romanen från 1897?","en":"Who created Count Dracula in the 1897 novel?"},"o":{"sv":["Agatha Christie","Arthur Conan Doyle","Ian Fleming","Bram Stoker"],"en":["Agatha Christie","Arthur Conan Doyle","Ian Fleming","Bram Stoker"]},"c":3},
+{"cat":"kultur","type":"mc","group":"kultur8","q":{"sv":"I vilket land uppstod kabukiteatern?","en":"Where did kabuki theatre originate?"},"o":{"sv":["Japan","Italien","Spanien","Portugal"],"en":["Japan","Italy","Spain","Portugal"]},"c":0},
+{"cat":"kultur","type":"mc","group":"kultur8","q":{"sv":"I vilket land uppstod operan som konstform?","en":"Where did opera as an art form originate?"},"o":{"sv":["Japan","Italien","Spanien","Portugal"],"en":["Japan","Italy","Spain","Portugal"]},"c":1},
+{"cat":"kultur","type":"mc","group":"kultur8","q":{"sv":"I vilket land uppstod flamencon?","en":"Where did flamenco originate?"},"o":{"sv":["Japan","Italien","Spanien","Portugal"],"en":["Japan","Italy","Spain","Portugal"]},"c":2},
+{"cat":"kultur","type":"mc","group":"kultur8","q":{"sv":"I vilket land uppstod musikstilen fado?","en":"Where did the music style fado originate?"},"o":{"sv":["Japan","Italien","Spanien","Portugal"],"en":["Japan","Italy","Spain","Portugal"]},"c":3},
+{"cat":"kultur","type":"mc","group":"kultur9","q":{"sv":"Vilket ord har sitt ursprung i ett japanskt uttryck för ”tom orkester”?","en":"Which word has roots in a Japanese expression for “empty orchestra”?"},"o":{"sv":["Karaoke","Silhuett","Paparazzi","Robot"],"en":["Karaoke","Silhouette","Paparazzi","Robot"]},"c":0},
+{"cat":"kultur","type":"mc","group":"kultur9","q":{"sv":"Vilket ord har sitt ursprung i efternamnet på en fransk finansminister?","en":"Which word has roots in the surname of a French finance minister?"},"o":{"sv":["Karaoke","Silhuett","Paparazzi","Robot"],"en":["Karaoke","Silhouette","Paparazzi","Robot"]},"c":1},
+{"cat":"kultur","type":"mc","group":"kultur9","q":{"sv":"Vilket ord har sitt ursprung i en fotograf i Fellinis film Det ljuva livet?","en":"Which word has roots in a photographer in Fellini’s La Dolce Vita?"},"o":{"sv":["Karaoke","Silhuett","Paparazzi","Robot"],"en":["Karaoke","Silhouette","Paparazzi","Robot"]},"c":2},
+{"cat":"kultur","type":"mc","group":"kultur9","q":{"sv":"Vilket ord har sitt ursprung i en tjeckisk pjäs av Karel Čapek?","en":"Which word has roots in a Czech play by Karel Čapek?"},"o":{"sv":["Karaoke","Silhuett","Paparazzi","Robot"],"en":["Karaoke","Silhouette","Paparazzi","Robot"]},"c":3},
+{"cat":"kultur","type":"mc","group":"kultur10","q":{"sv":"I vilken bok övervakar Storebror invånarna?","en":"In which book does Big Brother watch the population?"},"o":{"sv":["1984","Djurfarmen","Flugornas herre","Hobbiten"],"en":["1984","Animal Farm","Lord of the Flies","The Hobbit"]},"c":0},
+{"cat":"kultur","type":"mc","group":"kultur10","q":{"sv":"I vilken bok tar grisar makten på en gård?","en":"In which book do pigs seize control of a farm?"},"o":{"sv":["1984","Djurfarmen","Flugornas herre","Hobbiten"],"en":["1984","Animal Farm","Lord of the Flies","The Hobbit"]},"c":1},
+{"cat":"kultur","type":"mc","group":"kultur10","q":{"sv":"I vilken bok använder strandsatta pojkar en snäcka för att kalla till möte?","en":"In which book do stranded boys use a conch to call meetings?"},"o":{"sv":["1984","Djurfarmen","Flugornas herre","Hobbiten"],"en":["1984","Animal Farm","Lord of the Flies","The Hobbit"]},"c":2},
+{"cat":"kultur","type":"mc","group":"kultur10","q":{"sv":"I vilken bok ger sig Bilbo av med tretton dvärgar?","en":"In which book does Bilbo set off with thirteen dwarves?"},"o":{"sv":["1984","Djurfarmen","Flugornas herre","Hobbiten"],"en":["1984","Animal Farm","Lord of the Flies","The Hobbit"]},"c":3},
+{"cat":"kultur","type":"blitz","q":{"sv":"Mona Lisa är målad på trä.","en":"The Mona Lisa is painted on wood."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":0},
+{"cat":"kultur","type":"blitz","q":{"sv":"Hamlet utspelar sig främst i Skottland.","en":"Hamlet is mainly set in Scotland."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":1,"fact":{"sv":"Hamlet utspelar sig i Danmark.","en":"Hamlet is set in Denmark."}},
+{"cat":"kultur","type":"blitz","q":{"sv":"Pippi Långstrumps häst bor på verandan.","en":"Pippi Longstocking’s horse lives on the veranda."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":0},
+{"cat":"kultur","type":"est","q":{"sv":"Hur många romaner ingår i den ursprungliga Harry Potter-serien?","en":"How many novels are in the original Harry Potter series?"},"o":{"sv":["7"],"en":["7"]},"c":0,"tol":4},
+{"cat":"kultur","type":"est","q":{"sv":"Vilket år fick Selma Lagerlöf Nobelpriset i litteratur?","en":"What year did Selma Lagerlöf win the Nobel Prize in Literature?"},"o":{"sv":["1909"],"en":["1909"]},"c":0,"tol":40},
+{"cat":"kultur","type":"est","q":{"sv":"Hur många rader har en klassisk sonett?","en":"How many lines are in a traditional sonnet?"},"o":{"sv":["14"],"en":["14"]},"c":0,"tol":8},
+{"cat":"allman","type":"mc","group":"allman0","q":{"sv":"Du leder Tour de France totalt. Vilken färg har din ledartröja?","en":"You lead the Tour de France overall. What colour is your jersey?"},"o":{"sv":["Gul","Rosa","Grön","Orange"],"en":["Yellow","Pink","Green","Orange"]},"c":0},
+{"cat":"allman","type":"mc","group":"allman0","q":{"sv":"Vilken färg har ledartröjan i Giro d’Italia?","en":"What colour is the overall leader’s jersey in the Giro d’Italia?"},"o":{"sv":["Gul","Rosa","Grön","Orange"],"en":["Yellow","Pink","Green","Orange"]},"c":1},
+{"cat":"allman","type":"mc","group":"allman0","q":{"sv":"Vilken färg har kavajen som vinnaren av Masters i golf får?","en":"What colour is the jacket awarded to the Masters golf champion?"},"o":{"sv":["Gul","Rosa","Grön","Orange"],"en":["Yellow","Pink","Green","Orange"]},"c":2},
+{"cat":"allman","type":"mc","group":"allman0","q":{"sv":"Du letar efter ett flygplans ”svarta låda”. Vilken färg ska du hålla utkik efter?","en":"You’re looking for an aircraft’s “black box”. Which colour should you look for?"},"o":{"sv":["Gul","Rosa","Grön","Orange"],"en":["Yellow","Pink","Green","Orange"]},"c":3},
+{"cat":"allman","type":"mc","group":"allman1","q":{"sv":"Vad mäter du i watt?","en":"What do you measure in watts?"},"o":{"sv":["Effekt","Spänning","Strömstyrka","Frekvens"],"en":["Power","Voltage","Current","Frequency"]},"c":0},
+{"cat":"allman","type":"mc","group":"allman1","q":{"sv":"Vad mäter du i volt?","en":"What do you measure in volts?"},"o":{"sv":["Effekt","Spänning","Strömstyrka","Frekvens"],"en":["Power","Voltage","Current","Frequency"]},"c":1},
+{"cat":"allman","type":"mc","group":"allman1","q":{"sv":"Vad mäter du i ampere?","en":"What do you measure in amperes?"},"o":{"sv":["Effekt","Spänning","Strömstyrka","Frekvens"],"en":["Power","Voltage","Current","Frequency"]},"c":2},
+{"cat":"allman","type":"mc","group":"allman1","q":{"sv":"Vad mäter du i hertz?","en":"What do you measure in hertz?"},"o":{"sv":["Effekt","Spänning","Strömstyrka","Frekvens"],"en":["Power","Voltage","Current","Frequency"]},"c":3},
+{"cat":"allman","type":"mc","group":"allman2","q":{"sv":"Vilken del av kroppen bildar galla?","en":"Which part of the body produces bile?"},"o":{"sv":["Levern","Bukspottkörteln","Njurarna","Lungorna"],"en":["Liver","Pancreas","Kidneys","Lungs"]},"c":0},
+{"cat":"allman","type":"mc","group":"allman2","q":{"sv":"Vilken del av kroppen producerar insulin?","en":"Which part of the body produces insulin?"},"o":{"sv":["Levern","Bukspottkörteln","Njurarna","Lungorna"],"en":["Liver","Pancreas","Kidneys","Lungs"]},"c":1},
+{"cat":"allman","type":"mc","group":"allman2","q":{"sv":"Vilka organ filtrerar blodet och bildar urin?","en":"Which organs filter blood and produce urine?"},"o":{"sv":["Levern","Bukspottkörteln","Njurarna","Lungorna"],"en":["Liver","Pancreas","Kidneys","Lungs"]},"c":2},
+{"cat":"allman","type":"mc","group":"allman2","q":{"sv":"Vilken del av kroppen sköter gasutbytet med luften?","en":"Which part of the body exchange gases with the air?"},"o":{"sv":["Levern","Bukspottkörteln","Njurarna","Lungorna"],"en":["Liver","Pancreas","Kidneys","Lungs"]},"c":3},
+{"cat":"allman","type":"mc","group":"allman3","q":{"sv":"Vad betyder en överkryssad fyrkant med en cirkel på tvättlappen?","en":"What does a crossed-out square containing a circle mean on a care label?"},"o":{"sv":["Får inte torktumlas","Får inte blekas","Skonsam tvätt","Endast låg strykvärme"],"en":["Do not tumble dry","Do not bleach","Gentle cycle","Iron on low heat"]},"c":0},
+{"cat":"allman","type":"mc","group":"allman3","q":{"sv":"Vad betyder en överkryssad triangel på tvättlappen?","en":"What does a crossed-out triangle mean on a care label?"},"o":{"sv":["Får inte torktumlas","Får inte blekas","Skonsam tvätt","Endast låg strykvärme"],"en":["Do not tumble dry","Do not bleach","Gentle cycle","Iron on low heat"]},"c":1},
+{"cat":"allman","type":"mc","group":"allman3","q":{"sv":"Vad betyder ett streck under tvättbaljan på tvättlappen?","en":"What does a single bar under the washtub mean on a care label?"},"o":{"sv":["Får inte torktumlas","Får inte blekas","Skonsam tvätt","Endast låg strykvärme"],"en":["Do not tumble dry","Do not bleach","Gentle cycle","Iron on low heat"]},"c":2},
+{"cat":"allman","type":"mc","group":"allman3","q":{"sv":"Vad betyder en enda prick i strykjärnet på tvättlappen?","en":"What does one dot inside the iron mean on a care label?"},"o":{"sv":["Får inte torktumlas","Får inte blekas","Skonsam tvätt","Endast låg strykvärme"],"en":["Do not tumble dry","Do not bleach","Gentle cycle","Iron on low heat"]},"c":3},
+{"cat":"allman","type":"mc","group":"allman4","q":{"sv":"Hur många sidor har en kub?","en":"How many faces does a cube have?"},"o":{"sv":["6","8","12","10"],"en":["6","8","12","10"]},"c":0},
+{"cat":"allman","type":"mc","group":"allman4","q":{"sv":"Hur många hörn har en kub?","en":"How many vertices does a cube have?"},"o":{"sv":["6","8","12","10"],"en":["6","8","12","10"]},"c":1},
+{"cat":"allman","type":"mc","group":"allman4","q":{"sv":"Du sätter en tejpbit längs varje kant på en kub. Hur många tejpbitar behövs?","en":"You put one strip of tape along each edge of a cube. How many strips do you need?"},"o":{"sv":["6","8","12","10"],"en":["6","8","12","10"]},"c":2},
+{"cat":"allman","type":"mc","group":"allman4","q":{"sv":"Hur många sidor har en dekagon?","en":"How many sides does a decagon have?"},"o":{"sv":["6","8","12","10"],"en":["6","8","12","10"]},"c":3},
+{"cat":"allman","type":"mc","group":"allman5","q":{"sv":"Vilket material görs av linplantans stjälkar?","en":"Which material comes from flax stems?"},"o":{"sv":["Linne","Kork","Naturgummi","Porslin"],"en":["Linen","Cork","Natural rubber","Porcelain"]},"c":0},
+{"cat":"allman","type":"mc","group":"allman5","q":{"sv":"Vilket material görs av barken på en viss sorts ek?","en":"Which material comes from the bark of a particular oak?"},"o":{"sv":["Linne","Kork","Naturgummi","Porslin"],"en":["Linen","Cork","Natural rubber","Porcelain"]},"c":1},
+{"cat":"allman","type":"mc","group":"allman5","q":{"sv":"Vilket material görs av latex från trädet Hevea?","en":"Which material comes from latex from the Hevea tree?"},"o":{"sv":["Linne","Kork","Naturgummi","Porslin"],"en":["Linen","Cork","Natural rubber","Porcelain"]},"c":2},
+{"cat":"allman","type":"mc","group":"allman5","q":{"sv":"Vilket material görs av bland annat kaolin som bränns hett?","en":"Which material comes from kaolin and other ingredients fired at high heat?"},"o":{"sv":["Linne","Kork","Naturgummi","Porslin"],"en":["Linen","Cork","Natural rubber","Porcelain"]},"c":3},
+{"cat":"allman","type":"mc","group":"allman6","q":{"sv":"Vilket verktyg passar bäst om du vill se om hyllan lutar?","en":"Which tool would you use to check if a shelf slopes?"},"o":{"sv":["Vattenpass","Skjutmått","Polygrip","Syl"],"en":["Spirit level","Callipers","Water pump pliers","Awl"]},"c":0},
+{"cat":"allman","type":"mc","group":"allman6","q":{"sv":"Vilket verktyg passar bäst om du vill mäta innerdiametern på ett rör?","en":"Which tool would you use to measure a pipe’s inside diameter?"},"o":{"sv":["Vattenpass","Skjutmått","Polygrip","Syl"],"en":["Spirit level","Callipers","Water pump pliers","Awl"]},"c":1},
+{"cat":"allman","type":"mc","group":"allman6","q":{"sv":"Vilket verktyg passar bäst om du vill greppa ett runt rör med justerbara käftar?","en":"Which tool would you use to grip a round pipe with adjustable jaws?"},"o":{"sv":["Vattenpass","Skjutmått","Polygrip","Syl"],"en":["Spirit level","Callipers","Water pump pliers","Awl"]},"c":2},
+{"cat":"allman","type":"mc","group":"allman6","q":{"sv":"Vilket verktyg passar bäst om du vill göra ett litet starthål i läder?","en":"Which tool would you use to pierce a starter hole in leather?"},"o":{"sv":["Vattenpass","Skjutmått","Polygrip","Syl"],"en":["Spirit level","Callipers","Water pump pliers","Awl"]},"c":3},
+{"cat":"allman","type":"mc","group":"allman7","q":{"sv":"Vilken uppfinning förknippas med Alfred Nobel?","en":"Which invention is associated with Alfred Nobel?"},"o":{"sv":["Dynamit","Blindskrift","Glödlampan","Telefonen"],"en":["An explosive","Raised dots for reading","Electric lighting","Voice calls by wire"]},"c":0},
+{"cat":"allman","type":"mc","group":"allman7","q":{"sv":"Vad utvecklade Louis Braille för att kunna läsa med fingrarna?","en":"Which idea is associated with Louis Braille?"},"o":{"sv":["Dynamit","Blindskrift","Glödlampan","Telefonen"],"en":["An explosive","Raised dots for reading","Electric lighting","Voice calls by wire"]},"c":1},
+{"cat":"allman","type":"mc","group":"allman7","q":{"sv":"Vilken uppfinning förknippas med Thomas Edisons arbete med glödtrådar?","en":"Which invention is associated with Thomas Edison’s work on filaments?"},"o":{"sv":["Dynamit","Blindskrift","Glödlampan","Telefonen"],"en":["An explosive","Raised dots for reading","Electric lighting","Voice calls by wire"]},"c":2},
+{"cat":"allman","type":"mc","group":"allman7","q":{"sv":"Vilken uppfinning förknippas med Alexander Graham Bell?","en":"Which invention is associated with Alexander Graham Bell?"},"o":{"sv":["Dynamit","Blindskrift","Glödlampan","Telefonen"],"en":["An explosive","Raised dots for reading","Electric lighting","Voice calls by wire"]},"c":3},
+{"cat":"allman","type":"mc","group":"allman8","q":{"sv":"Vilken månad följer på skottdagen?","en":"Which month follows leap day?"},"o":{"sv":["Mars","Juli","Oktober","November"],"en":["March","July","October","November"]},"c":0},
+{"cat":"allman","type":"mc","group":"allman8","q":{"sv":"Vilken månad börjar exakt 13 veckor efter den första april?","en":"Which month starts exactly 13 weeks after 1 April?"},"o":{"sv":["Mars","Juli","Oktober","November"],"en":["March","July","October","November"]},"c":1},
+{"cat":"allman","type":"mc","group":"allman8","q":{"sv":"Vilken månad innehåller Halloween?","en":"Which month includes Halloween?"},"o":{"sv":["Mars","Juli","Oktober","November"],"en":["March","July","October","November"]},"c":2},
+{"cat":"allman","type":"mc","group":"allman8","q":{"sv":"Vilken månad innehåller amerikansk Thanksgiving?","en":"Which month includes US Thanksgiving?"},"o":{"sv":["Mars","Juli","Oktober","November"],"en":["March","July","October","November"]},"c":3},
+{"cat":"allman","type":"mc","group":"allman9","q":{"sv":"Vilken romersk siffra betyder 50?","en":"Which Roman numeral means 50?"},"o":{"sv":["L","C","D","M"],"en":["L","C","D","M"]},"c":0},
+{"cat":"allman","type":"mc","group":"allman9","q":{"sv":"Vilken romersk siffra betyder 100?","en":"Which Roman numeral means 100?"},"o":{"sv":["L","C","D","M"],"en":["L","C","D","M"]},"c":1},
+{"cat":"allman","type":"mc","group":"allman9","q":{"sv":"Vilken romersk siffra betyder 500?","en":"Which Roman numeral means 500?"},"o":{"sv":["L","C","D","M"],"en":["L","C","D","M"]},"c":2},
+{"cat":"allman","type":"mc","group":"allman9","q":{"sv":"Vilken romersk siffra betyder 1000?","en":"Which Roman numeral means 1000?"},"o":{"sv":["L","C","D","M"],"en":["L","C","D","M"]},"c":3},
+{"cat":"allman","type":"mc","group":"allman10","q":{"sv":"Vad heter en grön marsipanrulle med chokladändar på ett svenskt café?","en":"What would you order at a Swedish café for a green marzipan roll with chocolate ends?"},"o":{"sv":["Dammsugare","Biskvi","Semla","Mazarin"],"en":["Dammsugare","Biskvi","Semla","Mazarin"]},"c":0},
+{"cat":"allman","type":"mc","group":"allman10","q":{"sv":"Vad heter en mandelbotten med smörkräm under choklad på ett svenskt café?","en":"What would you order at a Swedish café for an almond base with buttercream under chocolate?"},"o":{"sv":["Dammsugare","Biskvi","Semla","Mazarin"],"en":["Dammsugare","Biskvi","Semla","Mazarin"]},"c":1},
+{"cat":"allman","type":"mc","group":"allman10","q":{"sv":"Vad heter en kardemummabulle med mandelmassa och grädde på ett svenskt café?","en":"What would you order at a Swedish café for a cardamom bun with almond paste and cream?"},"o":{"sv":["Dammsugare","Biskvi","Semla","Mazarin"],"en":["Dammsugare","Biskvi","Semla","Mazarin"]},"c":2},
+{"cat":"allman","type":"mc","group":"allman10","q":{"sv":"Vad heter en mördegsform med mandelfyllning och vit glasyr på ett svenskt café?","en":"What would you order at a Swedish café for a shortcrust tart with almond filling and white icing?"},"o":{"sv":["Dammsugare","Biskvi","Semla","Mazarin"],"en":["Dammsugare","Biskvi","Semla","Mazarin"]},"c":3},
+{"cat":"allman","type":"blitz","q":{"sv":"Ett skottår har 366 dagar.","en":"A leap year has 366 days."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":0},
+{"cat":"allman","type":"blitz","q":{"sv":"Ljud går snabbare än ljus i luft.","en":"Sound travels faster than light in air."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":1,"fact":{"sv":"Därför ser du blixten innan du hör åskan.","en":"That’s why you see lightning before you hear thunder."}},
+{"cat":"allman","type":"blitz","q":{"sv":"En liter är lika mycket som tio centiliter.","en":"One litre equals ten centilitres."},"o":{"sv":["Sant","Falskt"],"en":["True","False"]},"c":1,"fact":{"sv":"En liter är 100 centiliter.","en":"One litre is 100 centilitres."}},
+{"cat":"allman","type":"est","q":{"sv":"Hur många minuter går det på ett dygn?","en":"How many minutes are in 24 hours?"},"o":{"sv":["1440"],"en":["1440"]},"c":0,"tol":600},
+{"cat":"allman","type":"est","q":{"sv":"Hur många ben brukar man räkna i en vuxen människas skelett?","en":"What is the standard bone count for an adult human skeleton?"},"o":{"sv":["206"],"en":["206"]},"c":0,"tol":90},
+{"cat":"allman","type":"est","q":{"sv":"Hur många grundämnen finns i periodiska systemet fram till och med oganesson?","en":"How many elements are in the periodic table up to and including oganesson?"},"o":{"sv":["118"],"en":["118"]},"c":0,"tol":50}
+];
+
+const tr=(k,...args)=>{const v=(I18N[lang]||I18N.en)[k]??I18N.en[k];return typeof v==='function'?v(...args):v};
+const catLabel=id=>{
+  if(customCatNames[id])return customCatNames[id];
+  const d=(I18N[lang]||I18N.en).cats;
+  return (d&&d[id])||I18N.en.cats[id]||id;
+};
+const pickLangObj=(obj,fallback='')=>{
+  if(!obj)return fallback;
+  if(typeof obj==='string')return obj;
+  return obj[lang]??obj.en??obj.sv??fallback;
+};
+const pickArrObj=(arrObj,fallback=[])=>{
+  if(!arrObj)return fallback;
+  if(Array.isArray(arrObj))return arrObj;
+  return arrObj[lang]??arrObj.en??arrObj.sv??fallback;
+};
+
+let BANK=[...BUILTIN_Q];
+let customCatNames={};
+let sheetInfo={st:'builtin',count:0,url:SHEET_CSV_URL};
+
+function slugCat(name){
+  const s=String(name||'').trim();
+  if(!s)return 'allman';
+  const low=s.toLowerCase();
+  const map={
+    'general knowledge':'allman','allmänbildning':'allman','allmanbildning':'allman',
+    'pop culture':'pop','pop culture & film':'pop','popkultur':'pop','popkultur & film':'pop',
+    'food & drink':'mat','mat & dryck':'mat','mat':'mat',
+    'harry potter':'hp',
+    'music':'musik','musik':'musik',
+    'geography':'geografi','geografi':'geografi',
+    'blitz':'blixt','blixtfrågor':'blixt','blixtfragor':'blixt',
+    'closest wins':'narmast','närmast vinner':'narmast'
+  };
+  if(map[low])return map[low];
+  const id='c_'+low.replace(/[^a-z0-9åäö]+/g,'_').slice(0,18);
+  customCatNames[id]=s;
+  return id;
+}
+
+function parseCsv(txt){
+  const rows=[];let row=[],cur='',inQ=false;
+  for(let i=0;i<txt.length;i++){
+    const ch=txt[i],nx=txt[i+1];
+    if(inQ){
+      if(ch==='"'&&nx==='"'){cur+='"';i++}
+      else if(ch==='"')inQ=false;
+      else cur+=ch;
+    }else{
+      if(ch==='"')inQ=true;
+      else if(ch===','){row.push(cur);cur=''}
+      else if(ch==='\n'||(ch==='\r'&&nx==='\n')){if(ch==='\r')i++;row.push(cur);rows.push(row);row=[];cur=''}
+      else if(ch!=='\r')cur+=ch;
+    }
+  }
+  if(cur.length||row.length){row.push(cur);rows.push(row)}
+  return rows;
+}
+
+async function loadSheet(url){
+  const u=String(url||'').trim();
+  if(!u){
+    BANK=[...BUILTIN_Q];customCatNames={};
+    sheetInfo={st:'builtin',count:0,url:''};pub();return;
+  }
+  try{
+    const res=await fetch(u+(u.includes('?')?'&':'?')+'_ts='+Date.now());
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const txt=await res.text();
+    const rows=parseCsv(txt);
+    if(rows.length<2)throw new Error('No rows');
+    const hdr=rows[0].map(h=>h.trim().toLowerCase());
+    const idx=(keys,def)=>{const f=hdr.findIndex(h=>keys.some(k=>h.includes(k)));return f>=0?f:def};
+    const iCat=idx(['kat','cat'],0),iTyp=idx(['typ','type'],1),iQ=idx(['fråg','frag','ques'],2),iR=idx(['rätt','ratt','corr','ans'],3);
+    const iF1=idx(['fel1','fel 1','wron'],4),iF2=idx(['fel2','fel 2'],5),iF3=idx(['fel3','fel 3'],6);
+    const iFact=idx(['fakta','förkl','forkl','fact'],7),iImg=idx(['bild','img','pic'],8),iTol=idx(['tol'],9);
+    customCatNames={};
+    const parsed=[];
+    for(let r=1;r<rows.length;r++){
+      const c=rows[r];
+      const qTxt=(c[iQ]||'').trim();
+      const rTxt=(c[iR]||'').trim();
+      if(!qTxt||!rTxt)continue;
+      const cat=slugCat(c[iCat]);
+      const rawTyp=(c[iTyp]||'').trim().toLowerCase();
+      const fact=(c[iFact]||'').trim();
+      const img=(c[iImg]||'').trim();
+      if(rawTyp.startsWith('när')||rawTyp.startsWith('nar')||rawTyp.startsWith('clos')||rawTyp==='est'){
+        const num=parseFloat(rTxt.replace(/\s+/g,'').replace(',','.'));
+        if(isNaN(num))continue;
+        const tol=parseFloat(String(c[iTol]||'').replace(/\s+/g,'').replace(',','.'))||Math.max(5,Math.abs(num)*0.25);
+        parsed.push({q:qTxt,o:[String(num)],c:0,cat,type:'est',fact,img,tol});
+      }else if(rawTyp.startsWith('blixt')||rawTyp.startsWith('blitz')||(!(c[iF2]||'').trim()&&!(c[iF3]||'').trim())){
+        const f1=(c[iF1]||'').trim()||(rTxt.toLowerCase()==='sant'?'Falskt':(rTxt.toLowerCase()==='falskt'?'Sant':(rTxt.toLowerCase()==='true'?'False':'True')));
+        const pair=[rTxt,f1];
+        const sh=Math.random()<0.5?[pair[0],pair[1]]:[pair[1],pair[0]];
+        parsed.push({q:qTxt,o:sh,c:sh.indexOf(rTxt),cat,type:'blitz',fact,img});
+      }else{
+        const wrongs=[c[iF1],c[iF2],c[iF3]].map(x=>(x||'').trim()).filter(Boolean);
+        if(wrongs.length<1)continue;
+        const all=[rTxt,...wrongs].slice(0,4).sort(()=>Math.random()-.5);
+        parsed.push({q:qTxt,o:all,c:all.indexOf(rTxt),cat,type:'mc',fact,img});
+      }
+    }
+    if(!parsed.length)throw new Error('Empty');
+    BANK=BUILTIN_Q.concat(parsed);
+    sheetInfo={st:'ok',count:parsed.length,url:u};
+  }catch(e){
+    BANK=[...BUILTIN_Q];customCatNames={};
+    sheetInfo={st:'err',count:0,url:u,err:e.message};
+  }
+  usedQ.clear();
+  pub();
+}
+
+const REV_BASE=6500,REV_FACT=9200,BLITZ_LIM=10000,INTER_LIM=13000,WAGER_LIM=12000,NS='urn:x-cast:com.quizkvall';
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
+const app=document.getElementById('app');
+const fxLayer=document.getElementById('fx');
+const sndBtn=document.getElementById('snd');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cl=s=>String(s==null?'':s).trim().slice(0,16);
+let lang=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='sv'||q==='en')return q;try{return localStorage.getItem('qk_lang')==='en'?'en':'sv'}catch(e){return 'sv'}})();
+let client=null,code='',ctlId='',last='',net={st:'connecting',msg:''},cc=null,wakeLock=null,confDone=false;
+let P={},usedQ=new Set(),customPool=[];
+let G={
+  p:'lobby',i:-1,qList:[],ends:0,qStart:0,curLim:20000,curRevLim:6500,counts:[0,0,0,0],
+  cat:'all',count:10,lim:20000,screenMode:'tv',
+  optEst:true,optImg:true,optHalf:false,optWager:true,
+  halfDone:false,wagerDone:false,chooserId:'',chooserName:'',nextCatOverride:'',
+  paused:false,remPaused:0,fastest:null,estRes:null
+};
+
+async function keepAwake(){
+  try{
+    if('wakeLock' in navigator&&!wakeLock){
+      wakeLock=await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release',()=>{wakeLock=null});
+    }
+  }catch(e){wakeLock=null}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()});
+keepAwake();
+
+const SFX=(()=>{
+  let ctx=null,master=null,lpf=null,muted=false,mode='',timer=null,step=0;
+  const CHORDS=[
+    {b:87.31,c:[220.00,261.63,329.63,392.00]},
+    {b:82.41,c:[196.00,246.94,293.66,392.00]},
+    {b:73.42,c:[174.61,220.00,261.63,329.63]},
+    {b:65.41,c:[164.81,196.00,246.94,293.66]},
+    {b:87.31,c:[220.00,261.63,329.63,392.00]},
+    {b:82.41,c:[207.65,293.66,392.00]},
+    {b:110.00,c:[261.63,329.63,392.00,493.88]},
+    {b:98.00,c:[174.61,220.00,261.63,329.63]}
+  ];
+  const MEL={
+    0:659.25,3:587.33,5:523.25,8:587.33,11:659.25,14:783.99,
+    16:659.25,19:523.25,22:493.88,24:523.25,28:587.33,
+    32:783.99,35:659.25,38:587.33,40:523.25,44:659.25,
+    48:880.00,51:783.99,54:659.25,56:587.33,60:523.25
+  };
+  function ensure(){
+    if(!ctx){
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return null;
+      ctx=new AC();
+      lpf=ctx.createBiquadFilter();
+      lpf.type='lowpass';
+      lpf.frequency.value=1650;
+      lpf.Q.value=0.7;
+      master=ctx.createGain();
+      master.gain.value=muted?0:0.85;
+      lpf.connect(master);
+      master.connect(ctx.destination);
+    }
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    updBtn();
+    return ctx;
+  }
+  function updBtn(){
+    if(!sndBtn)return;
+    const ready=ctx&&ctx.state==='running';
+    if(muted){sndBtn.textContent=tr('sndMuted');sndBtn.classList.remove('warn')}
+    else if(ready){sndBtn.textContent=tr('sndOn');sndBtn.classList.remove('warn')}
+    else{sndBtn.textContent=tr('sndClick');sndBtn.classList.add('warn')}
+  }
+  function tone(freq,delay,dur,type='sine',vol=0.08,att=0.05){
+    const c=ensure();if(!c||muted||c.state!=='running')return;
+    const t=c.currentTime+delay;
+    const o=c.createOscillator(),g=c.createGain();
+    o.type=type;o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(vol,t+att);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(lpf);
+    o.start(t);o.stop(t+dur+0.04);
+  }
+  function stopLoop(){if(timer){clearTimeout(timer);timer=null}}
+  function runLobby(){
+    const s=step%64;
+    const bar=Math.floor(s/8)%8;
+    const beat=s%8;
+    const ch=CHORDS[bar];
+    if(beat===0){
+      tone(ch.b,0,2.2,'sine',0.055,0.08);
+      ch.c.forEach((f,idx)=>tone(f,idx*0.03,1.5,'sine',0.02,0.08));
+    }else if(beat===4){
+      ch.c.forEach((f,idx)=>tone(f,idx*0.02,1.1,'sine',0.013,0.06));
+    }
+    if(MEL[s]){
+      tone(MEL[s],0.04,1.15,'sine',0.028,0.06);
+    }
+    step++;
+    timer=setTimeout(runLobby,540);
+  }
+  function runQuestion(){
+    if(G.paused){timer=setTimeout(runQuestion,300);return}
+    const rem=G.ends-Date.now();
+    const urgent=G.p==='q'&&rem<5200;
+    const pad=[130.81,146.83,164.81,146.83];
+    if(step%4===0)tone(pad[(step/4)%pad.length],0,1.5,'sine',0.04,0.12);
+    if(urgent){
+      tone(784,0,0.06,'sine',0.055,0.01);
+      tone(1046.5,0.22,0.05,'sine',0.035,0.01);
+    }
+    step++;
+    timer=setTimeout(runQuestion,urgent?450:550);
+  }
+  function playReveal(){
+    [523.25,659.25,783.99,1046.5].forEach((f,idx)=>{
+      tone(f,idx*0.08,idx===3?0.65:0.22,'sine',0.095,0.02);
+      if(idx===3)tone(523.25,idx*0.08,0.65,'triangle',0.04,0.03);
+    });
+  }
+  function playEnd(){
+    const seq=[[523.25,0,0.16],[523.25,0.18,0.16],[523.25,0.36,0.16],[659.25,0.54,0.32],[587.33,0.88,0.24],[659.25,1.14,0.24]];
+    seq.forEach(([f,d,dur])=>tone(f,d,dur,'sine',0.1,0.02));
+    [523.25,659.25,783.99,1046.5].forEach(f=>tone(f,1.4,1.6,'sine',0.075,0.04));
+  }
+  function playPop(){
+    tone(660,0,0.07,'sine',0.04,0.01);
+    tone(990,0.05,0.09,'sine',0.04,0.01);
+  }
+  function setMode(m){
+    if(m===mode)return;
+    mode=m;stopLoop();step=0;ensure();
+    if(m==='lobby')runLobby();
+    else if(m==='q')runQuestion();
+    else if(m.startsWith('r_'))playReveal();
+    else if(m==='e')playEnd();
+  }
+  function toggle(){
+    const wasLocked=!ctx||ctx.state!=='running';
+    ensure();
+    if(wasLocked&&!muted){
+      if(mode){const m=mode;mode='';setMode(m)}
+      updBtn();return;
+    }
+    muted=!muted;
+    if(master&&ctx)master.gain.setValueAtTime(muted?0:0.85,ctx.currentTime);
+    if(!muted&&mode){const m=mode;mode='';setMode(m)}
+    updBtn();
+  }
+  function unlock(){
+    const wasSuspended=!ctx||ctx.state!=='running';
+    ensure();
+    if(wasSuspended&&ctx&&ctx.state==='running'&&mode){const m=mode;mode='';setMode(m)}
+  }
+  return{setMode,toggle,unlock,playPop,updBtn};
+})();
+sndBtn.addEventListener('click',e=>{e.stopPropagation();SFX.toggle()});
+document.addEventListener('pointerdown',()=>SFX.unlock());
+
+function spawnReaction(p,emoji){
+  if(!fxLayer)return;
+  const el=document.createElement('div');
+  el.className='rx-fly';
+  el.style.left=(12+Math.floor(Math.random()*64))+'%';
+  el.textContent=`${p.av||'🐶'} ${p.n} ${emoji}`;
+  fxLayer.appendChild(el);
+  SFX.playPop();
+  setTimeout(()=>{try{el.remove()}catch(e){}},2700);
+}
+
+function spawnConfetti(){
+  if(!fxLayer)return;
+  const cols=['#fbbf24','#3b82f6','#ef4444','#10b981','#ec4899','#a855f7','#38bdf8'];
+  for(let i=0;i<65;i++){
+    const c=document.createElement('div');
+    c.className='conf';
+    c.style.left=(Math.random()*100)+'vw';
+    c.style.background=cols[i%cols.length];
+    c.style.animationDuration=(2.4+Math.random()*2.2)+'s';
+    c.style.animationDelay=(Math.random()*0.9)+'s';
+    fxLayer.appendChild(c);
+    setTimeout(()=>{try{c.remove()}catch(e){}},5500);
+  }
+}
+
+try{if(window.cast&&cast.framework){
+  cc=cast.framework.CastReceiverContext.getInstance();
+  const o=new cast.framework.CastReceiverOptions();
+  o.customNamespaces={};o.customNamespaces[NS]=cast.framework.system.MessageType.JSON;
+  o.disableIdleTimeout=true;
+  cc.addCustomMessageListener(NS,ev=>{if(ev.data&&ev.data.t==='hello')sendCode(ev.senderId)});
+  cc.start(o)}}catch(e){cc=null}
+function sendCode(id){try{if(cc&&code)cc.sendCustomMessage(NS,id,{t:'code',code})}catch(e){}}
+
+const topIn=()=>'quizkvall-v16/'+code+'/in';
+const topSt=()=>'quizkvall-v16/'+code+'/state';
+const topUser=id=>'quizkvall-v16/'+code+'/u/'+id;
+
+const rcode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
+const joinUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'?r='+code+'&lang='+lang;
+function board(){return Object.values(P).map(p=>({id:p.id,n:p.n,av:p.av||'🐶',s:p.s,d:p.d||0,st:p.streak||0,mult:p.mult||1,wg:p.wager===2})).sort((a,b)=>b.s-a.s).slice(0,12)}
+function buildAwards(){
+  const list=Object.values(P);
+  const out=[];
+  const withRight=list.filter(p=>p.correctCount>0);
+  if(withRight.length){
+    const fast=[...withRight].sort((a,b)=>(a.totalTimeMs/a.correctCount)-(b.totalTimeMs/b.correctCount))[0];
+    const avg=((fast.totalTimeMs/fast.correctCount)/1000).toFixed(1).replace('.',lang==='sv'?',':'.');
+    out.push(tr('awFast',`${fast.av} ${fast.n}`,avg));
+    const acc=[...withRight].sort((a,b)=>b.correctCount-a.correctCount)[0];
+    out.push(tr('awAcc',`${acc.av} ${acc.n}`,acc.correctCount,G.qList.length));
+  }
+  const streakers=list.filter(p=>p.maxStreak>=2).sort((a,b)=>b.maxStreak-a.maxStreak);
+  if(streakers.length){
+    out.push(tr('awStreak',`${streakers[0].av} ${streakers[0].n}`,streakers[0].maxStreak));
+  }
+  return out;
+}
+function hs(){
+  const plist=Object.values(P).map(p=>({id:p.id,n:p.n,av:p.av||'🐶',ans:p.aq===G.i?0:null,wg:p.wager||0}));
+  const remMs=G.paused?G.remPaused:Math.max(0,G.ends-Date.now());
+  const allCatKeys=new Set(['all',...BANK.filter(q=>q.type==='mc').map(q=>q.cat)]);
+  const cats=Array.from(allCatKeys).map(k=>[k,catLabel(k)]);
+  const o={
+    type:'state',p:G.p,i:G.i,n:G.qList.length,remMs,b:board(),pl:plist,code,ctlId,hasCtl:!!(ctlId&&P[ctlId]),
+    cat:G.cat,count:G.count,lim:G.lim,cats,screenMode:G.screenMode||'tv',
+    optEst:G.optEst,optImg:G.optImg,optHalf:G.optHalf,optWager:G.optWager,
+    paused:!!G.paused,customCount:customPool.length,sheetInfo
+  };
+  if(G.p==='inter'){
+    o.chooserId=G.chooserId;o.chooserName=G.chooserName;o.nextCat=G.nextCatOverride;o.nextCatLabel=G.nextCatOverride?catLabel(G.nextCatOverride):'';
+  }
+  if(G.p==='wager'){
+    const nxt=G.qList[G.i+1];
+    o.nextCatName=nxt?catLabel(nxt.cat):catLabel('all');
+  }
+  if(G.p==='q'||G.p==='r'){
+    const q=G.qList[G.i];
+    o.t=pickLangObj(q.q,'');
+    o.o=pickArrObj(q.o,[]);
+    o.qType=q.type||'mc';
+    o.img=(G.optImg&&q.img)?q.img:'';
+    o.np=Object.values(P).filter(p=>!p.gone).length;o.na=Object.values(P).filter(p=>!p.gone&&p.aq===G.i).length;
+  }
+  if(G.p==='r'){
+    const q=G.qList[G.i];
+    o.c=q.c;o.k=G.counts;o.fastest=G.fastest;o.fact=pickLangObj(q.fact,'');
+    if(q.type==='est')o.estRes=G.estRes;
+  }
+  if(G.p==='e'){o.awards=buildAwards()}
+  return o;
+}
+function saveTv(){
+  try{
+    if(['lobby','e'].includes(G.p)){localStorage.removeItem('qk_tv_save_party');return}
+    localStorage.setItem('qk_tv_save_party',JSON.stringify({ts:Date.now(),code,G,P,usedQ:[...usedQ],ctlId}));
+  }catch(e){}}
+function netDown(on){const b=document.getElementById('netb');if(b){b.textContent=tr('reconnecting');b.style.display=on?'block':'none'}}
+function pub(){
+  saveTv();
+  if(client&&client.connected){
+    try{client.publish(topSt(),JSON.stringify(hs()),{retain:true})}catch(e){}
+  }
+  render();
+}
+function recordAns(id,i,a){
+  const p=P[id];
+  if(!p||G.p!=='q'||G.paused||Date.now()>=G.ends||i!==G.i||p.aq===G.i)return;
+  const q=G.qList[G.i];
+  if(q.type==='est'){
+    const num=parseFloat(String(a).replace(',','.'));
+    if(isNaN(num))return;
+    p.a=num;
+  }else{
+    const idx=+a;
+    if(!(idx>=0&&idx<pickArrObj(q.o,[]).length))return;
+    p.a=idx;
+  }
+  p.aq=G.i;p.at=Date.now();p.lastTimeMs=Math.max(100,p.at-G.qStart);
+  const ids=Object.keys(P).filter(x=>!P[x].gone);
+  if(ids.length&&ids.every(x=>P[x].aq===G.i))reveal();else pub();
+}
+function togglePause(){
+  if(!['q','r','inter','wager'].includes(G.p))return;
+  if(!G.paused){
+    G.paused=true;
+    G.remPaused=Math.max(0,G.ends-Date.now());
+  }else{
+    G.paused=false;
+    G.ends=Date.now()+G.remPaused;
+    if(G.p==='q')G.qStart=G.ends-G.curLim;
+    G.remPaused=0;
+  }
+  pub();
+}
+function playerLeft(id){
+  if(ctlId===id)ctlId='';
+  const p=P[id];if(!p){pub();return}
+  if(G.p==='lobby'){delete P[id];pub();return}
+  p.gone=true;
+  const ids=Object.keys(P).filter(x=>!P[x].gone);
+  if(G.p==='q'&&ids.length&&ids.every(x=>P[x].aq===G.i)){reveal();return}
+  if(G.p==='wager'&&ids.length&&ids.every(x=>P[x].wager>0)){startNextAfterWager();return}
+  pub();
+}
+function closeRoom(){
+  try{client&&client.connected&&client.publish(topSt(),JSON.stringify({type:'closed',code}),{retain:true})}catch(e){}
+  try{localStorage.removeItem('qk_tv_save_party')}catch(e){}
+  setTimeout(()=>{
+    P={};usedQ.clear();ctlId='';confDone=false;code='';
+    G={p:'lobby',i:-1,qList:[],ends:0,qStart:0,curLim:20000,curRevLim:6500,counts:[0,0,0,0],cat:'all',count:10,lim:20000,screenMode:'tv',optEst:true,optImg:true,optHalf:false,optWager:true,halfDone:false,wagerDone:false,chooserId:'',chooserName:'',nextCatOverride:'',paused:false,remPaused:0,fastest:null,estRes:null};
+    net={st:'connecting',msg:''};last='';
+    hostInit(0);render();
+  },600);
+}
+function hostInit(bIdx=0){
+  if(!code)code=rcode();
+  if(client)try{client.end(true)}catch(e){}
+  let opened=false;
+  const url=BROKERS[bIdx]||BROKERS[0];
+  client=mqtt.connect(url,{
+    clientId:'qktv_'+code+'_'+Math.random().toString(36).slice(2,6),
+    clean:true,
+    connectTimeout:6000,
+    reconnectPeriod:2000
+  });
+  setTimeout(()=>{
+    if(!opened&&bIdx+1<BROKERS.length)hostInit(bIdx+1);
+    else if(!opened){net={st:'err',msg:tr('netErr')};render()}
+  },7000);
+  client.on('close',()=>netDown(true));
+  client.on('offline',()=>netDown(true));
+  client.on('connect',()=>{
+    netDown(false);
+    opened=true;
+    net.st='ok';
+    client.subscribe(topIn());
+    sendCode(undefined);
+    pub();
+  });
+  client.on('message',(topic,payload)=>{
+    let m=null;
+    try{m=JSON.parse(payload.toString())}catch(e){return}
+    if(!m||typeof m!=='object'||!m.uid)return;
+    if(m.t==='join'){
+      let n=cl(m.name)||(lang==='sv'?'Spelare':'Player');
+      const av=String(m.av||'🐶').trim().slice(0,4)||'🐶';
+      if(!P[m.uid]){
+        const taken=new Set(Object.values(P).map(x=>x.n));
+        if(taken.has(n)){let k=2;while(taken.has(n+' '+k))k++;n=n+' '+k}
+        P[m.uid]={id:m.uid,n,av,s:0,d:0,streak:0,maxStreak:0,correctCount:0,totalTimeMs:0,lastTimeMs:null,mult:1,a:null,aq:null,at:0,wager:0};
+      }else{
+        P[m.uid].n=n;P[m.uid].av=av;P[m.uid].gone=false;
+      }
+      if(m.ctl&&(!ctlId||!P[ctlId]||ctlId===m.uid))ctlId=m.uid;
+      try{client.publish(topUser(m.uid),JSON.stringify({t:'joined',name:P[m.uid].n,av:P[m.uid].av,ctl:ctlId===m.uid}))}catch(e){}
+      pub();
+    }else if(m.t==='leave'){
+      playerLeft(m.uid);
+    }else if(m.t==='kick'&&m.uid===ctlId&&G.p==='lobby'&&m.target&&P[m.target]){
+      delete P[m.target];
+      try{client.publish(topUser(m.target),JSON.stringify({t:'kicked'}))}catch(e){}
+      pub();
+    }else if(m.t==='customQ'&&m.uid===ctlId&&Array.isArray(m.list)){
+      customPool=m.list.filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&Array.isArray(q[1])&&q[1].length>=2).slice(0,30)
+        .map(q=>({q:q[0],o:q[1],c:q[2],cat:'custom',type:q[4]?'blitz':'mc',fact:q[5]||'',img:''}));
+      if(G.cat==='custom'&&!customPool.length)G.cat='all';
+      pub();
+    }else if(m.t==='sheetUrl'&&m.uid===ctlId&&typeof m.url==='string'){
+      loadSheet(m.url);
+    }else if(m.t==='ans'){
+      recordAns(m.uid,m.i,m.a);
+    }else if(m.t==='pickCat'&&G.p==='inter'&&m.uid===G.chooserId&&m.cat){
+      G.nextCatOverride=m.cat;
+      pub();
+    }else if(m.t==='wager'&&G.p==='wager'&&P[m.uid]&&[1,2].includes(+m.val)){
+      P[m.uid].wager=+m.val;
+      const ids=Object.keys(P).filter(x=>!P[x].gone);
+      if(ids.length&&ids.every(x=>P[x].wager>0))startNextAfterWager();
+      else pub();
+    }else if(m.t==='react'&&P[m.uid]){
+      const em=String(m.emoji||'').trim().slice(0,4);
+      if(['👏','😂','😱','🍻'].includes(em))spawnReaction(P[m.uid],em);
+    }else if(m.t==='cfg'&&m.uid===ctlId&&G.p==='lobby'){
+      if(m.cat)G.cat=m.cat;
+      if([5,10,15].includes(+m.count))G.count=+m.count;
+      if([15000,20000,30000].includes(+m.lim))G.lim=+m.lim;
+      if(m.screenMode==='tv'||m.screenMode==='mobile')G.screenMode=m.screenMode;
+      if(typeof m.optEst==='boolean')G.optEst=m.optEst;
+    if(!G.optEst&&G.cat==='narmast')G.cat='all';
+      if(typeof m.optImg==='boolean')G.optImg=m.optImg;
+      if(typeof m.optHalf==='boolean')G.optHalf=m.optHalf;
+      if(typeof m.optWager==='boolean')G.optWager=m.optWager;
+      pub();
+    }else if(m.t==='endRoom'&&m.uid===ctlId){
+      closeRoom();
+    }else if(m.t==='cmd'&&m.uid===ctlId){
+      if(m.c==='start'&&G.p==='lobby'&&Object.keys(P).length)start();
+      else if(m.c==='pause')togglePause();
+      else if(m.c==='skip'&&G.p==='q'){G.paused=false;reveal()}
+      else if(m.c==='next'&&G.p==='r'){G.paused=false;next()}
+      else if(m.c==='nextInter'&&G.p==='inter'){G.paused=false;finishInter()}
+      else if(m.c==='nextWager'&&G.p==='wager'){G.paused=false;startNextAfterWager()}
+      else if(m.c==='again'&&G.p==='e')again();
+      else if(m.c==='toLobby')again();
+    }
+  });
+}
+
+function shuffleRound(a){
+  const b=a.slice();
+  for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}
+  return b;
+}
+function quizKey(q){return (q.q.sv||q.q).trim().toLowerCase()}
+function prepareQuestion(q){
+  if(q.type!=='mc')return q;
+  const src=Array.isArray(q.o)?q.o:q.o.sv;
+  const order=shuffleRound(src.map((_,i)=>i)), perm=a=>order.map(i=>a[i]);
+  return {...q,c:order.indexOf(q.c),o:Array.isArray(q.o)?perm(q.o):{sv:perm(q.o.sv),en:perm(q.o.en)}};
+}
+function poolFor(cat){
+  const list=cat==='custom'?customPool:cat==='all'?BANK.concat(customPool):BANK.filter(q=>q.cat===cat);
+  return [...new Map(list.map(q=>[quizKey(q),q])).values()];
+}
+function drawQuiz(cat,n){
+  let pool=shuffleRound(poolFor(cat)),out=[],groups=new Set(),counts=new Map();
+  if(!pool.length&&cat!=='custom'){G.cat='all';return drawQuiz('all',n)}
+  const buckets={mc:[],blitz:[],est:[]};
+  for(const q of pool)buckets[q.type||'mc'].push(q);
+  function take(type){
+    const choices=buckets[type];if(!choices.length)return false;
+    let best=0,score=Infinity;
+    for(let i=0;i<choices.length;i++){
+      const q=choices[i],s=(groups.has(q.group)&&q.group?1000:0)+(usedQ.has(quizKey(q))?100:0)+(counts.get(q.cat)||0);
+      if(s<score){score=s;best=i}
+    }
+    const [q]=choices.splice(best,1);
+    out.push(q);groups.add(q.group);counts.set(q.cat,(counts.get(q.cat)||0)+1);return true;
+  }
+  if(Math.random()<.65||buckets.mc.length<n)take('blitz');
+  if(G.optEst&&n>=10&&buckets.mc.length+out.length>=9&&(Math.random()<.7||buckets.mc.length+out.length<n))take('est');
+  while(out.length<n&&take('mc')){}
+  for(const q of out)usedQ.add(quizKey(q));
+  for(const type of Object.keys(buckets)){
+    const all=pool.filter(q=>q.type===type);
+    if(all.length&&all.every(q=>usedQ.has(quizKey(q))))for(const q of all)usedQ.delete(quizKey(q));
+  }
+  const round=shuffleRound(out).map(prepareQuestion);
+  if(round.length>1&&round[round.length-1].type!=='mc'){
+    const j=round.findIndex(q=>q.type==='mc');if(j>=0)[round[j],round[round.length-1]]=[round[round.length-1],round[j]];
+  }
+  return round;
+}
+function pickQuestions(){return drawQuiz(G.cat,G.count)}
+function pickOneFromCat(catId){
+  const keys=new Set(G.qList.map(quizKey)),groups=new Set(G.qList.map(q=>q.group));
+  const options=shuffleRound(poolFor(catId).filter(q=>q.type==='mc'&&!keys.has(quizKey(q))));
+  const q=options.find(q=>!groups.has(q.group)&&!usedQ.has(quizKey(q)))||options.find(q=>!usedQ.has(quizKey(q)))||options[0];
+  if(!q)return null;
+  usedQ.add(quizKey(q));return prepareQuestion(q);
+}
+function setupQuestion(idx){
+  const q=G.qList[idx];
+  const lim=q.type==='blitz'?BLITZ_LIM:G.lim;
+  G.i=idx;G.p='q';G.curLim=lim;G.qStart=Date.now();G.ends=G.qStart+lim;G.paused=false;G.remPaused=0;G.fastest=null;G.estRes=null;
+}
+
+function start(){
+  if(G.p!=='lobby')return;
+  const qList=pickQuestions();
+  if(!qList.length)return;
+  confDone=false;
+  G.qList=qList;G.halfDone=false;G.wagerDone=false;G.chooserId='';G.chooserName='';G.nextCatOverride='';
+  Object.values(P).forEach(p=>{p.s=0;p.d=0;p.streak=0;p.maxStreak=0;p.correctCount=0;p.totalTimeMs=0;p.lastTimeMs=null;p.mult=1;p.aq=null;p.a=null;p.wager=0});
+  setupQuestion(0);
+  pub();
+}
+
+function reveal(){
+  if(G.p!=='q')return;
+  const q=G.qList[G.i];
+  const qOpts=pickArrObj(q.o,[]);
+  const qFact=pickLangObj(q.fact,'');
+  G.counts=[0,0,0,0];G.paused=false;
+  const isLast=(G.i===G.qList.length-1);
+  let best=null;
+
+  if(q.type==='est'){
+    const target=parseFloat(qOpts[0]);
+    const tol=q.tol||Math.max(5,Math.abs(target)*0.25);
+    const guesses=[];
+    Object.values(P).forEach(p=>{
+      p.d=0;
+      const mult=(isLast&&G.optWager)?(p.wager===2?2:1):(isLast?2:1);
+      p.mult=mult;
+      if(p.aq===G.i&&typeof p.a==='number'){
+        const diff=Math.abs(p.a-target);
+        guesses.push({n:p.n,av:p.av||'🐶',val:p.a,diff});
+        const ratio=Math.max(0,1-(diff/tol));
+        const pts=Math.round(1000*ratio);
+        if(pts>0){
+          p.streak=(p.streak||0)+1;
+          p.maxStreak=Math.max(p.maxStreak||0,p.streak);
+          p.correctCount=(p.correctCount||0)+1;
+          p.totalTimeMs=(p.totalTimeMs||0)+(p.lastTimeMs||G.curLim);
+          if(!best||diff<best.diff)best={n:p.n,av:p.av||'🐶',diff,val:p.a};
+          p.d=pts*mult;
+          p.s+=p.d;
+        }else{
+          p.streak=0;
+          if(isLast&&G.optWager&&p.wager===2){p.d=-500;p.s=Math.max(0,p.s-500)}
+        }
+      }else{
+        p.streak=0;
+        if(isLast&&G.optWager&&p.wager===2){p.d=-500;p.s=Math.max(0,p.s-500)}
+      }
+    });
+    guesses.sort((a,b)=>a.val-b.val);
+    G.estRes={target,guesses};
+    G.fastest=best?{n:best.n,av:best.av,sec:String(best.val)}:null;
+  }else{
+    Object.values(P).forEach(p=>{
+      p.d=0;
+      const mult=(isLast&&G.optWager)?(p.wager===2?2:1):(isLast?2:1);
+      p.mult=mult;
+      if(p.aq===G.i){
+        G.counts[p.a]++;
+        if(p.a===q.c){
+          p.streak=(p.streak||0)+1;
+          p.maxStreak=Math.max(p.maxStreak||0,p.streak);
+          p.correctCount=(p.correctCount||0)+1;
+          p.totalTimeMs=(p.totalTimeMs||0)+(p.lastTimeMs||G.curLim);
+          if(!best||p.lastTimeMs<best.lastTimeMs)best=p;
+          const base=500+Math.round(500*Math.max(0,G.curLim-p.lastTimeMs)/G.curLim);
+          p.d=base*mult;
+          p.s+=p.d;
+        }else{
+          p.streak=0;
+          if(isLast&&G.optWager&&p.wager===2){p.d=-500;p.s=Math.max(0,p.s-500)}
+        }
+      }else{
+        p.streak=0;
+        if(isLast&&G.optWager&&p.wager===2){p.d=-500;p.s=Math.max(0,p.s-500)}
+      }
+    });
+    G.fastest=best?{n:best.n,av:best.av||'🐶',sec:(best.lastTimeMs/1000).toFixed(1).replace('.',lang==='sv'?',':'.')+' '+tr('secUnit')}:null;
+  }
+  G.curRevLim=qFact?REV_FACT:REV_BASE;
+  G.p='r';G.ends=Date.now()+G.curRevLim;
+  pub();
+}
+
+function finishInter(){
+  if(G.nextCatOverride){
+    const q=pickOneFromCat(G.nextCatOverride);
+    if(q)G.qList[G.i+1]=q;
+  }
+  proceedToNextIndex();
+}
+
+function startNextAfterWager(){
+  Object.values(P).forEach(p=>{if(!p.wager)p.wager=1});
+  setupQuestion(G.i+1);
+  pub();
+}
+
+function proceedToNextIndex(){
+  const nextIdx=G.i+1;
+  if(nextIdx>=G.qList.length){G.p='e';G.paused=false;pub();return}
+  if(nextIdx===G.qList.length-1&&G.optWager&&!G.wagerDone&&G.qList.length>=3){
+    G.wagerDone=true;G.p='wager';G.ends=Date.now()+WAGER_LIM;G.paused=false;
+    Object.values(P).forEach(p=>p.wager=0);
+    pub();return;
+  }
+  setupQuestion(nextIdx);
+  pub();
+}
+
+function next(){
+  if(G.p!=='r')return;
+  Object.values(P).forEach(p=>p.d=0);
+  const nextIdx=G.i+1;
+  if(nextIdx>=G.qList.length){G.p='e';G.paused=false;pub();return}
+  const halfPoint=Math.floor(G.qList.length/2);
+  if(G.optHalf&&!G.halfDone&&nextIdx===halfPoint&&G.qList.length>=4&&Object.values(P).filter(p=>!p.gone).length>=2){
+    G.halfDone=true;
+    const sorted=Object.values(P).filter(p=>!p.gone).sort((a,b)=>a.s-b.s);
+    const lastP=sorted[0];
+    G.chooserId=lastP.id;G.chooserName=`${lastP.av||'🐶'} ${lastP.n}`;G.nextCatOverride='';
+    G.p='inter';G.ends=Date.now()+INTER_LIM;G.paused=false;
+    pub();return;
+  }
+  proceedToNextIndex();
+}
+
+function again(){
+  confDone=false;
+  G.p='lobby';G.i=-1;G.qList=[];G.ends=0;G.paused=false;G.remPaused=0;G.fastest=null;G.estRes=null;
+  Object.values(P).forEach(p=>{p.s=0;p.d=0;p.streak=0;p.maxStreak=0;p.correctCount=0;p.totalTimeMs=0;p.lastTimeMs=null;p.mult=1;p.wager=0});
+  pub();
+}
+
+function tiles(X,rev){
+  if(X.qType==='est'){
+    if(!rev)return '';
+    const er=X.estRes||{target:0,guesses:[]};
+    const vals=[er.target,...er.guesses.map(g=>g.val)];
+    const minV=Math.min(...vals),maxV=Math.max(...vals);
+    const span=Math.max(1,(maxV-minV)*1.25);
+    const startV=minV-span*0.1;
+    const pct=v=>Math.max(4,Math.min(96,((v-startV)/span)*100));
+    const pins=er.guesses.map(g=>`<div class="nl-pin" style="left:${pct(g.val)}%"><span>${esc(g.av)} ${esc(g.n)} (${g.val})</span><div class="nl-dot"></div></div>`).join('');
+    const okPin=`<div class="nl-pin ok" style="left:${pct(er.target)}%"><div class="nl-dot"></div><span>${esc(tr('rightAns'))}${er.target}</span></div>`;
+    return `<div class="est-ans">${esc(tr('rightAns'))}${er.target}</div><div class="nline-wrap"><div class="nline">${pins}${okPin}</div></div>`;
+  }
+  const isTwo=X.o.length===2;
+  return `<div class="tiles${isTwo?' two':''}">`+X.o.map((t,i)=>{
+    const icon=isTwo?(i===0?'✓':'✕'):SYMS[i];
+    const col=isTwo?(i===0?3:0):i;
+    return `<div class="tile c${col}${rev&&i!==X.c?' dim':''}${rev&&i===X.c?' ok':''}"><b>${icon}</b><span>${esc(t)}</span>${rev&&X.k?`<em>${X.k[i]}</em>`:''}</div>`;
+  }).join('')+'</div>';
+}
+
+const rows=(b,max,offset=0)=>'<div class="board'+(b.length>4?' grid2':'')+'">'+b.slice(offset,offset+max).map((r,i)=>`<div class="row"><span>${offset+i+1}.</span><span class="n">${esc(r.av||'🐶')} ${esc(r.n)}${r.st>=2?`<span class="streak">🔥${r.st}</span>`:''}${r.wg?'<span class="streak" style="background:rgba(236,72,153,.22);color:#fbcfe8">💰2×</span>':''}</span>${r.d!==0?`<span class="d" style="${r.d<0?'color:#f87171':''}">${r.d>0?'+'+r.d:r.d}</span>`:''}<span>${r.s}</span></div>`).join('')+'</div>';
+
+function podiumView(b){
+  const slots=[{idx:1,cls:'p2',medal:'🥈 2'},{idx:0,cls:'p1',medal:'👑 1'},{idx:2,cls:'p3',medal:'🥉 3'}].filter(s=>b[s.idx]);
+  if(!slots.length)return '';
+  return `<div class="podium">${slots.map(s=>{const p=b[s.idx];return `<div class="pod ${s.cls}"><div class="pod-av">${esc(p.av||'🐶')}</div><div class="pod-nm">${esc(p.n)}</div><div class="pod-sc">${p.s} p</div><div class="pod-blk">${s.medal}</div></div>`}).join('')}</div>`;
+}
+
+function syncTimerDom(){
+  if(!['q','r','inter','wager'].includes(G.p))return;
+  const tot=G.p==='q'?G.curLim:(G.p==='r'?G.curRevLim:(G.p==='inter'?INTER_LIM:WAGER_LIM));
+  const rem=G.paused?G.remPaused:Math.max(0,G.ends-Date.now());
+  const ratio=Math.max(0,Math.min(1,rem/tot));
+  const bar=document.getElementById('tbar');
+  if(bar){
+    bar.style.transform=`scaleX(${ratio.toFixed(4)})`;
+    if(G.p==='q')bar.classList.toggle('low',rem<=5000);
+  }
+  const img=document.getElementById('qimg');
+  if(img&&G.p==='q'){
+    const elap=1-ratio;
+    const blur=Math.max(0,22*(1-elap*1.25));
+    const scale=1+Math.max(0,0.45*(1-elap*1.25));
+    img.style.filter=`blur(${blur.toFixed(1)}px)`;
+    img.style.transform=`scale(${scale.toFixed(3)})`;
+  }
+  const secEl=document.getElementById('tsec');
+  if(secEl){
+    const s=Math.max(0,Math.ceil(rem/1000));
+    let txt=s+' '+tr('secUnit');
+    if(G.p==='r')txt=G.i+1>=G.qList.length?tr('finalIn',s):tr('nextQIn',s);
+    else if(G.p==='inter')txt=tr('contIn',s);
+    else if(G.p==='wager')txt=tr('finalIn',s);
+    if(secEl.textContent!==txt)secEl.textContent=txt;
+  }
+}
+
+function view(){
+  if(net.st==='err')return `<div class="c mid"><h1>${esc(tr('errTitle'))}</h1><p class="err">${esc(net.msg)}</p></div>`;
+  if(net.st!=='ok')return `<div class="c mid"><h1>${esc(tr('creating'))}</h1></div>`;
+  SFX.setMode(G.p==='r'?'r_'+G.i:G.p);
+  const X=hs();
+  const pauseHtml=X.paused?`<div class="pause-overlay"><div style="font-size:72px">⏸</div><h1 style="margin:10px 0">${esc(tr('pausedTitle'))}</h1><p class="mut" style="font-size:24px;color:#fde68a">${esc(tr('pausedSub'))}</p></div>`:'';
+  if(X.p==='lobby'){
+    const catLbl=catLabel(X.cat||'all');
+    const mods=[
+      X.optEst?tr('modEst'):'',
+      X.optImg?tr('modImg'):'',
+      X.optHalf?tr('modHalf'):'',
+      X.optWager?tr('modWager'):''
+    ].filter(Boolean).join(' · ');
+    const srcBadge=X.sheetInfo.st==='ok'?tr('sheetBadge',X.sheetInfo.count):'';
+    return `<div class="tv-screen tv-lobby">
+      <div class="c" style="padding:0"><h1>${esc(tr('title'))}</h1>
+        <div class="cfg-pill">${esc(tr('topic'))}: <b>${esc(catLbl)}</b> · ${X.count} ${esc(tr('questionsUnit'))} · ${X.lim/1000} ${esc(tr('secUnit'))}${srcBadge}${mods?'<br><span style="color:#93c5fd">'+esc(mods)+'</span>':''}</div>
+      </div>
+      <div class="lob-grid">
+        <div class="lob-card">
+          <p class="mut" style="margin:0 0 1vh;font-weight:700;color:#cbd5e1">${esc(tr('scanQr'))}</p>
+          <div id="qr"></div>
+          <p class="lob-url">${esc(joinUrl())}</p>
+        </div>
+        <div class="lob-card">
+          <p class="mut" style="margin:0;font-weight:700;color:#cbd5e1">${esc(tr('gameCode'))}</p>
+          <div class="code">${esc(code)}</div>
+          <p class="mut" style="margin:0;font-weight:700;color:#cbd5e1">${esc(tr('playersInLobby',X.pl.length))}</p>
+          <div class="chips">${X.pl.length?X.pl.map(p=>`<span class="chip">${esc(p.av||'🐶')} ${esc(p.n)}${p.id===X.ctlId?' ★':''}</span>`).join(''):`<span class="mut">${esc(tr('waitingPlayers'))}</span>`}</div>
+        </div>
+      </div>
+      <p class="c mut" style="padding:0;margin:0">${esc(X.hasCtl?tr('hostBadge'):tr('noHost'))} · v15</p>
+    </div>`;
+  }
+  if(X.p==='inter'){
+    return `${pauseHtml}<div class="tv-screen">
+      <div><div class="top"><span>${esc(tr('halftime'))}</span><span id="tsec"></span></div><div class="bar"><i id="tbar"></i></div></div>
+      <div class="inter-card">
+        <div style="font-size:64px">🔄</div>
+        <h1 style="margin:1vh 0">${esc(tr('underdogPick'))}</h1>
+        <p style="font-size:clamp(20px,2.4vw,32px);margin:1vh 0">${tr('underdogDesc',esc(X.chooserName))}</p>
+        ${X.nextCatLabel?`<p style="font-size:clamp(22px,2.8vw,36px);color:#34d399;font-weight:900;margin-top:2vh">${esc(tr('chosenTopic',X.nextCatLabel))}</p>`:''}
+      </div>
+      <div></div>
+    </div>`;
+  }
+  if(X.p==='wager'){
+    const ready=X.pl.filter(p=>p.wg>0).length;
+    return `${pauseHtml}<div class="tv-screen">
+      <div><div class="top"><span>${esc(tr('finalQ'))}</span><span id="tsec"></span></div><div class="bar"><i id="tbar"></i></div></div>
+      <div class="inter-card">
+        <div style="font-size:64px">💰</div>
+        <h1 style="margin:1vh 0">${esc(tr('doubleOrNothing'))}</h1>
+        <p class="mut" style="font-size:clamp(18px,2vw,26px)">${esc(tr('finalTopicIs'))}</p>
+        <div style="font-size:clamp(28px,3.6vw,48px);font-weight:900;color:#fbbf24;margin:1vh 0">${esc(X.nextCatName)}</div>
+        <p style="font-size:clamp(16px,1.9vw,24px);color:#cbd5e1">${tr('wagerPrompt')}</p>
+        <p class="mut" style="margin-top:2vh">${esc(tr('wagerCount',ready,X.pl.length))}</p>
+      </div>
+      <div></div>
+    </div>`;
+  }
+  if(X.p==='q'){
+    const isLast=(X.i===X.n-1),isTwo=(X.qType==='blitz'),isEst=(X.qType==='est');
+    const imgHtml=X.img?`<div class="q-img-wrap"><img id="qimg" src="${esc(X.img)}" alt=""></div>`:'';
+    return `${pauseHtml}<div class="tv-screen">
+      <div><div class="top"><span>${esc(tr('qNum',X.i,X.n))}</span><span id="tsec"></span></div><div class="bar"><i id="tbar"></i></div></div>
+      <div><div class="c" style="padding:0">${isTwo?`<span class="banner-blixt">${esc(tr('blitzBanner'))}</span>`:''}${isEst?`<span class="banner-est">${esc(tr('estBanner'))}</span>`:''}${isLast&&!X.optWager?`<span class="banner-2x">${esc(tr('last2xBanner'))}</span>`:''}</div>
+      ${imgHtml}<div class="q" style="${X.img?'font-size:clamp(20px,2.5vw,34px);margin:1vh auto':''}">${esc(X.t)}</div>${tiles(X)}</div>
+      <p class="c mut" style="padding:0;margin:0;font-size:clamp(16px,2.2vw,28px)">${esc(tr('ansCount',X.na,X.np))}</p>
+    </div>`}
+  if(X.p==='r'){
+    const ansLbl=X.qType==='est'?X.o[0]:(X.o.length===2?X.o[X.c]:'ABCD'[X.c]);
+    const fastHtml=X.fastest?`<div class="c" style="padding:0"><span class="fast-pill">⚡ ${esc(X.qType==='est'?tr('closestLbl'):tr('fastestLbl'))}: ${esc(X.fastest.av)} ${esc(X.fastest.n)} (${esc(X.fastest.sec)})</span></div>`:'';
+    const factHtml=X.fact?`<div class="fact-box">💡 ${esc(X.fact)}</div>`:'';
+    return `${pauseHtml}<div class="tv-res"><div class="top"><span>${esc(tr('rightAns'))}${esc(ansLbl)}</span><span id="tsec"></span></div>
+    <div class="bar"><i id="tbar"></i></div>
+    <div class="q">${esc(X.t)}</div>${tiles(X,true)}${factHtml}${fastHtml}${rows(X.b,8)}</div>`}
+  if(!confDone){confDone=true;spawnConfetti()}
+  const awHtml=(X.awards&&X.awards.length)?`<div class="awards">${X.awards.map(a=>`<span class="award">${esc(a)}</span>`).join('')}</div>`:'';
+  return `<div class="tv-screen"><div class="c" style="padding:0"><h1 style="margin:0 0 .5vh">${esc(tr('finalResults'))}</h1>${podiumView(X.b)}${awHtml}</div>${X.b.length>3?rows(X.b,9,3):'<div></div>'}</div>`}
+
+function render(){
+  const html=view();
+  if(html!==last){last=html;app.innerHTML=html}
+  syncTimerDom();
+  const q=document.getElementById('qr');
+  if(q&&!q.firstChild&&window.QRCode){
+    const sz=Math.min(200,Math.max(125,Math.round(window.innerHeight*0.23)));
+    try{new QRCode(q,{text:joinUrl(),width:sz,height:sz})}catch(e){}
+  }
+}
+
+function tickLoop(){
+  if(!G.paused&&['q','r','inter','wager'].includes(G.p))syncTimerDom();
+  requestAnimationFrame(tickLoop);
+}
+requestAnimationFrame(tickLoop);
+
+setInterval(()=>{
+  if(G.paused)return;
+  const now=Date.now();
+  if(G.p==='q'&&now>=G.ends)reveal();
+  else if(G.p==='r'&&now>=G.ends)next();
+  else if(G.p==='inter'&&now>=G.ends)finishInter();
+  else if(G.p==='wager'&&now>=G.ends)startNextAfterWager();
+  else render();
+},300);
+
+(function(){
+  try{
+    const s=JSON.parse(localStorage.getItem('qk_tv_save_party')||'null');
+    if(!s||Date.now()-s.ts>45*60000||!s.G||!['q','r','inter','wager'].includes(s.G.p))return;
+    code=s.code;G=s.G;P=s.P||{};usedQ=new Set(s.usedQ||[]);ctlId=s.ctlId||'';
+    G.paused=true;G.remPaused=(G.p==='q')?(G.curLim||20000):4000;
+  }catch(e){}
+})();
+if(SHEET_CSV_URL)loadSheet(SHEET_CSV_URL);
+render();
+try{hostInit()}catch(e){net={st:'err',msg:tr('initErr')+e.message};render()}
+</script></body></html>
