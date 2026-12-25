@@ -59,7 +59,7 @@ window.__onGCastApiAvailable=function(ok){window.__castAvail=ok;if(window.initCa
 </script>
 <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
-</head><body><div id="app"></div>
+</head><body><div id="app"></div><script src="music.js"></script>
 <script>
 /* ===== Replace with your Application ID from Google Cast Developer Console when ready ===== */
 const CAST_APP_ID='BYT_UT_MIG';
@@ -943,11 +943,11 @@ async function hostLoadSheet(url){
 }
 
 function hostBoard(){
-  return Object.values(P).map(p=>({id:p.id,n:p.n,av:p.av||'🐶',s:p.s,d:p.d||0,st:p.streak||0,mult:p.mult||1,wg:p.wager===2})).sort((a,b)=>b.s-a.s).slice(0,12);
+  return Object.values(P).map(p=>({id:p.id,n:p.n,av:p.av||'🐶',s:p.s,d:p.d||0,st:p.streak||0,mult:p.mult||1,wg:p.wager===2})).sort((a,b)=>b.s-a.s);
 }
 
 function hostStateObj(){
-  const plist=Object.values(P).map(p=>({id:p.id,n:p.n,av:p.av||'🐶',ans:p.aq===G.i?0:null,wg:p.wager||0}));
+  const plist=Object.values(P).map(p=>({id:p.id,n:p.n,av:p.av||'🐶',ans:p.aq===G.i?true:null,wg:p.wager||0}));
   const remMs=G.paused?G.remPaused:Math.max(0,G.ends-Date.now());
   const allCatKeys=new Set(['all',...BANK.filter(q=>q.type==='mc').map(q=>q.cat)]);
   const cats=Array.from(allCatKeys).map(k=>[k,catLabel(k)]);
@@ -967,7 +967,7 @@ function hostStateObj(){
   if(G.p==='q'||G.p==='r'){
     const q=G.qList[G.i];
     o.t=pickLangObj(q.q,'');
-    o.o=pickArrObj(q.o,[]);
+    o.o=q.type==='est'&&G.p==='q'?[]:pickArrObj(q.o,[]);
     o.qType=q.type||'mc';
     o.img=(G.optImg&&q.img)?q.img:'';
     o.np=Object.values(P).filter(p=>!p.gone).length;o.na=Object.values(P).filter(p=>!p.gone&&p.aq===G.i).length;
@@ -988,7 +988,7 @@ function applyHostStateToSelf(stObj){
   if(me){
     myName=me.n;if(me.av)myAv=me.av;
     if(me.wg>0)myWager=me.wg;
-    if(me.ans!==null&&me.ans!==undefined&&stObj.p==='q')myAns={i:stObj.i,a:me.ans};
+    if(me.ans!=null&&stObj.p==='q')myAns={i:stObj.i,confirmed:true};
   }
   S=stObj;
 }
@@ -1112,11 +1112,11 @@ function hostReveal(){
           p.d=pts*mult;p.s+=p.d;
         }else{
           p.streak=0;
-          if(isLast&&G.optWager&&p.wager===2){p.d=-500;p.s=Math.max(0,p.s-500)}
+          if(isLast&&G.optWager&&p.wager===2){p.d=-Math.min(500,p.s);p.s+=p.d}
         }
       }else{
         p.streak=0;
-        if(isLast&&G.optWager&&p.wager===2){p.d=-500;p.s=Math.max(0,p.s-500)}
+        if(isLast&&G.optWager&&p.wager===2){p.d=-Math.min(500,p.s);p.s+=p.d}
       }
     });
     guesses.sort((a,b)=>a.val-b.val);
@@ -1139,11 +1139,11 @@ function hostReveal(){
           p.d=base*mult;p.s+=p.d;
         }else{
           p.streak=0;
-          if(isLast&&G.optWager&&p.wager===2){p.d=-500;p.s=Math.max(0,p.s-500)}
+          if(isLast&&G.optWager&&p.wager===2){p.d=-Math.min(500,p.s);p.s+=p.d}
         }
       }else{
         p.streak=0;
-        if(isLast&&G.optWager&&p.wager===2){p.d=-500;p.s=Math.max(0,p.s-500)}
+        if(isLast&&G.optWager&&p.wager===2){p.d=-Math.min(500,p.s);p.s+=p.d}
       }
     });
     G.fastest=best?{n:best.n,av:best.av||'🐶',sec:(best.lastTimeMs/1000).toFixed(1).replace('.',lang==='sv'?',':'.')+' '+tr('sUnit')}:null;
@@ -1197,6 +1197,7 @@ function hostNext(){
 }
 
 function hostAgain(){
+  for(const id in P)if(P[id].gone)delete P[id];
   G.p='lobby';G.i=-1;G.qList=[];G.ends=0;G.paused=false;G.remPaused=0;G.fastest=null;G.estRes=null;
   Object.values(P).forEach(p=>{p.s=0;p.d=0;p.streak=0;p.maxStreak=0;p.correctCount=0;p.totalTimeMs=0;p.lastTimeMs=null;p.mult=1;p.wager=0});
   hostPub();
@@ -1256,9 +1257,9 @@ function hostHandleIncoming(m){
     hostPub();
   }else if(m.t==='ans'){
     hostRecordAns(m.uid,m.i,m.a);
-  }else if(m.t==='pickCat'&&G.p==='inter'&&m.uid===G.chooserId&&m.cat){
+  }else if(m.t==='pickCat'&&!G.paused&&G.p==='inter'&&m.uid===G.chooserId&&m.cat){
     G.nextCatOverride=m.cat;hostPub();
-  }else if(m.t==='wager'&&G.p==='wager'&&P[m.uid]&&[1,2].includes(+m.val)){
+  }else if(m.t==='wager'&&!G.paused&&G.p==='wager'&&P[m.uid]&&[1,2].includes(+m.val)){
     P[m.uid].wager=+m.val;
     const ids=Object.keys(P).filter(x=>!P[x].gone);
     if(ids.length&&ids.every(x=>P[x].wager>0))hostStartAfterWager();
@@ -1306,7 +1307,7 @@ function createLocalHost(name,av,bIdx=0){
   if(rs&&prevSess&&prevSess.localHost&&prevSess.code===rs.code){
     code=rs.code;G=rs.G;P=rs.P||{};usedQ=new Set(rs.usedQ||[]);
     if(!P[uid])P[uid]={id:uid,n:myName,av:myAv,s:0,d:0,streak:0,maxStreak:0,correctCount:0,totalTimeMs:0,lastTimeMs:null,mult:1,a:null,aq:null,at:0,wager:0};
-    G.paused=true;G.remPaused=(G.p==='q')?(G.curLim||20000):4000;
+    G.paused=true;G.remPaused=Math.max(0,G.remPaused||G.ends-rs.ts);
   }
   net={st:'connecting',msg:tr('creatingRoom')};
   saveSess({code,name:myName,av:myAv,ctl:true,localHost:true});
@@ -1378,7 +1379,7 @@ function playerInit(c,name,av,ctl,bIdx=0){
     if(joinIv)clearInterval(joinIv);
     joinIv=setInterval(()=>{
       if(net.st==='connecting')sendMsg({t:'join',name:myName,av:myAv,ctl:wantCtl});
-      else if(S.p==='q'&&myAns&&myAns.i===S.i)sendMsg({t:'ans',i:S.i,a:myAns.a});
+      else if(S.p==='q'&&myAns&&!myAns.confirmed&&myAns.i===S.i)sendMsg({t:'ans',i:S.i,a:myAns.a});
     },1500);
   });
   client.on('message',(topic,payload)=>{
@@ -1401,13 +1402,13 @@ function playerInit(c,name,av,ctl,bIdx=0){
       myName=m.name;if(m.av)myAv=m.av;isCtl=!!m.ctl;net.st='ok';
       saveSess({code,name:myName,av:myAv,ctl:isCtl,localHost:false});
       if(isCtl){
-        sendMsg({t:'cfg',screenMode});
+        sendMsg({t:'cfg',screenMode:'tv'});
         if(customQs.length)sendMsg({t:'customQ',list:customQs});
         if(sheetUrl)sendMsg({t:'sheetUrl',url:sheetUrl});
       }
       if(connTimer){clearTimeout(connTimer);connTimer=null}
     }else if(m.type==='state'&&m.code===code){
-      if(m.p!==S.p||m.i!==S.i){busy='';if(m.p==='q')estDraft=''}
+      if(m.p!==S.p||m.i!==S.i||m.paused!==S.paused){busy='';if(m.p==='q')estDraft=''}
       if(m.p==='lobby'){myAns=null;myWager=0}
       localEnds=Date.now()+(m.remMs||0);
       const wasCtl=isCtl;
@@ -1417,11 +1418,12 @@ function playerInit(c,name,av,ctl,bIdx=0){
         if(me.wg>0)myWager=me.wg;
         net.st='ok';
         if(isCtl&&!wasCtl){
-          sendMsg({t:'cfg',screenMode});
+          wantCtl=true;saveSess({code,name:myName,av:myAv,ctl:true,localHost:false});
+          sendMsg({t:'cfg',screenMode:'tv'});
           if(customQs.length)sendMsg({t:'customQ',list:customQs});
           if(sheetUrl)sendMsg({t:'sheetUrl',url:sheetUrl});
         }
-        if(me.ans!==null&&me.ans!==undefined&&m.p==='q')myAns={i:m.i,a:me.ans};
+        if(me.ans!=null&&m.p==='q')myAns={i:m.i,confirmed:true};
         if(connTimer){clearTimeout(connTimer);connTimer=null}
       }else if(net.st==='ok'){
         sendMsg({t:'join',name:myName,av:myAv,ctl:wantCtl});
@@ -1536,6 +1538,7 @@ function menuSheet(){
 const homeBtn=()=>`<div class="ctl"><button type="button" class="btn alt" data-act="${localHostMode?'endRoom':'leave'}" style="width:100%;margin-top:8px">${esc(tr('homeBtn'))}</button></div>`;
 
 function act(a,v){
+  if(a==='claimHost'&&!S.hasCtl&&S.p==='lobby'){wantCtl=true;screenMode='tv';sendMsg({t:'claimHost'});return}
   const val=id=>{const el=document.getElementById(id);return el?el.value:''};
   if(a==='lang'){
     vib(40);
@@ -1551,7 +1554,7 @@ function act(a,v){
     S.screenMode=screenMode;
     try{localStorage.setItem('qk_screen_mode',screenMode)}catch(e){}
     if(localHostMode){G.screenMode=screenMode;hostPub();return}
-    if(started&&isCtl)sendMsg({t:'cfg',screenMode});
+    if(started&&isCtl)sendMsg({t:'cfg',screenMode:'tv'});
   }
   else if(a==='resetMode'){
     vib(40);
@@ -1599,12 +1602,12 @@ function act(a,v){
     vib(75);myAns={i:S.i,a:num};
     if(localHostMode)hostRecordAns(uid,S.i,num);else sendMsg({t:'ans',i:S.i,a:num});
   }
-  else if(a==='pickCat'&&S.p==='inter'&&S.chooserId===uid){
+  else if(!S.paused&&a==='pickCat'&&S.p==='inter'&&S.chooserId===uid){
     vib(55);S.nextCat=v;
     if(localHostMode){G.nextCatOverride=v;hostPub();return}
     sendMsg({t:'pickCat',cat:v});
   }
-  else if(a==='wager'&&S.p==='wager'){
+  else if(a==='wager'&&S.p==='wager'&&!S.paused){
     vib(60);myWager=+v;
     if(localHostMode){
       if(P[uid])P[uid].wager=+v;
@@ -1702,7 +1705,7 @@ function act(a,v){
       return;
     }
     busy=v;sendMsg({t:'cmd',c:v});
-    setTimeout(()=>{if(busy===v)sendMsg({t:'cmd',c:v})},600);
+    setTimeout(()=>{if(busy===v&&v!=='pause')sendMsg({t:'cmd',c:v})},600);
     setTimeout(()=>{if(busy===v){busy='';render()}},3000);
   }
   render();
@@ -1917,6 +1920,10 @@ function playerView(){
   if(net.st==='err')return `<div class="c mid"><h1>${esc(tr('oops'))}</h1><p class="err">${esc(net.msg)}</p>${net.retry?`<button class="btn" data-act="retry">${esc(tr('retry'))}</button>`:''}<button class="btn alt" data-act="back" style="margin-top:8px">${esc(tr('back'))}</button></div>`;
   if(net.st!=='ok')return `<div class="c mid"><h1>${esc(tr('connecting'))}</h1><p class="mut">${esc(net.msg)}</p></div>`;
   const X=S,mine=myAns&&myAns.i===X.i,isLast=(X.i===X.n-1),isTwo=(X.qType==='blitz'),isEst=(X.qType==='est'),mobMode=(X.screenMode==='mobile');
+  if(X.paused&&['inter','wager'].includes(X.p)){
+    return '<div class="c mid"><div class="pause-box"><h2>⏸ '+esc(tr('pausedTitle'))+'</h2>'+
+      (isCtl?cmdBtn('pause',tr('resumeBtn')):'<p>'+esc(tr('pausedSub'))+'</p>')+'</div></div>';
+  }
   if(X.p==='inter'){
     const rem=Math.max(0,Math.ceil((localEnds-Date.now())/1000));
     const isMe=(X.chooserId===uid);
@@ -1928,8 +1935,8 @@ function playerView(){
         <div class="pill-row" style="margin-top:12px">${catList.filter(([k])=>k!=='all'&&(X.optEst||k!=='narmast')).map(([k,lbl])=>`<button type="button" class="pill${X.nextCat===k?' on':''}" data-act="pickCat" data-v="${k}">${esc(catLabel(k)||lbl)}</button>`).join('')}</div>
       </div>`+ctlPanel;
     }
-    return `<div class="c mid" style="padding-top:5vh"><div style="font-size:46px">🔄</div><h2>${esc(tr('halftimeTitle'))}</h2>
-      <p class="mut">${tr('halftimeWait',esc(X.chooserName),rem)}</p></div>`+ctlPanel;
+    return `<div class="c mid" style="padding-top:5vh"><div style="font-size:46px">🔄</div><h2>${lang==='sv'?'Halvtid':'Half-time'}</h2>
+      <p class="mut">${tr('halftimeWait',esc(X.chooserName),rem)}</p>${X.nextCatLabel?'<strong>✓ '+esc(X.nextCatLabel)+'</strong>':''}</div>`+ctlPanel;
   }
   if(X.p==='wager'){
     const rem=Math.max(0,Math.ceil((localEnds-Date.now())/1000));
@@ -1939,14 +1946,15 @@ function playerView(){
       <div class="card-box" style="margin-top:14px">
         <button type="button" class="btn${myWager===1?'':' alt'}" data-act="wager" data-v="1" style="width:100%">${esc(tr('wagerSafe'))}</button>
         <button type="button" class="btn${myWager===2?'':' alt'}" data-act="wager" data-v="2" style="width:100%;margin-top:10px;border-color:#f59e0b">${esc(tr('wagerRisk'))}</button>
+        ${myWager?'<p role="status">✓ '+(lang==='sv'?'Ditt val':'Your choice')+' · '+myWager+'×</p>':''}
       </div>
     </div>`+ctlPanel;
   }
   if(X.p==='q'){
     const ctlPanel=isCtl?`<div class="ctl">${cmdBtn('pause',X.paused?tr('resumeBtn'):tr('pauseBtn'),false,true)}${cmdBtn('skip',tr('skipBtn'))}</div>`:'';
-    if(X.paused)return `<div class="c mid"><div class="pause-box"><div style="font-size:36px">⏸</div><h2 style="margin:6px 0">${esc(tr('pausedTitle'))}</h2><p class="mut" style="color:#fde68a">${esc(tr('pausedSub'))}</p></div></div>`+ctlPanel;
+    if(X.paused)return `<div class="c mid"><div class="pause-box"><div style="font-size:36px">⏸</div><h2 style="margin:6px 0">${esc(tr('pausedTitle'))}</h2><p class="mut" style="color:#fde68a">${isCtl?'':esc(tr('pausedSub'))}</p></div></div>`+ctlPanel;
     const mobExtras=(mobMode&&X.t)?`<div class="q" style="font-size:20px;margin:8px auto">${esc(X.t)}</div>${X.img?`<img class="q-img-mob" src="${esc(X.img)}" alt="">`:''}`:'';
-    return (mine?`<div class="c mid" style="padding-top:3vh"><div class="big">✓</div><h1 style="font-size:28px">${esc(tr('sentTitle'))}</h1><p class="mut">${esc(tr('waitOthers',X.na,X.np))}</p>${mobMode&&X.t?`<p class="mut" style="font-size:15px;margin-top:10px"><b>${esc(X.t)}</b></p>`:''}</div>`
+    return '<div id="questionClock" style="font:bold 17px system-ui;text-align:center;margin:4px 0;color:#93c5fd"></div>'+(mine?`<div class="c mid" style="padding-top:3vh"><div class="big">✓</div><h1 style="font-size:28px">${esc(tr('sentTitle'))}</h1><p class="mut">${esc(tr('waitOthers',X.na,X.np))}</p>${mobMode&&X.t?`<p class="mut" style="font-size:15px;margin-top:10px"><b>${esc(X.t)}</b></p>`:''}</div>`
       :`<div class="top"><span>${esc(tr('qNum',X.i,X.n))}</span><span>${esc(myAv)} ${esc(myName)}</span></div><div style="text-align:center">${isTwo?`<span class="badge-blixt">${esc(tr('blitzBadge'))}</span>`:''}${isEst?`<span class="badge-est">${esc(tr('estBadge'))}</span>`:''}${isLast&&!X.optWager?`<span class="badge-2x">${esc(tr('last2xBadge'))}</span>`:''}</div>${mobExtras}${tiles(X)}`)
       +ctlPanel;
   }
@@ -1971,10 +1979,19 @@ function playerView(){
   ${flagPicker()}
   ${(localHostMode&&isCtl)?`<p class="mut" style="max-width:360px;margin:6px auto;font-size:13px">${esc(tr('hostNote'))}</p>`:''}
   ${inviteBox()}
+  ${!X.hasCtl&&!isCtl?'<button class="btn" data-act="claimHost">'+esc(tr('joinHost'))+'</button>':''}
   ${isCtl?hostSettings(X)+sheetPanel()+customQPanel()+lobbyPlayersList(X)+`<div class="ctl">${cmdBtn('start',tr('startGame',n),!n)}</div>`:`<p class="mut" style="margin-top:12px">${esc(tr('topicLbl'))} <b>${esc(catLbl)}</b> · ${X.count||10} ${esc(tr('qUnit'))} · ${(X.lim||20000)/1000} ${esc(tr('sUnit'))}</p><p class="mut">${esc(tr('waitHost'))}</p>`}
   <button class="btn alt" data-act="back" style="width:100%;max-width:360px;margin-top:12px;opacity:.75;font-size:14px">${esc(tr('leaveLobby'))}</button>
-  <p class="mut" style="font-size:11px;opacity:.45;margin-top:12px">v18</p></div>`}
+  <p class="mut" style="font-size:11px;opacity:.45;margin-top:12px">v19</p></div>`}
 
+function updateClock(){
+  const clock=document.getElementById('questionClock');
+  if(!clock||S.p!=='q')return;
+  const left=Math.max(0,Math.ceil((localEnds-Date.now())/1000));
+  const label='⏱ '+left+' s';
+  if(clock.textContent!==label){clock.textContent=label;clock.style.color=left<=5?'#fbbf24':'#93c5fd'}
+}
+setInterval(updateClock,150);
 function render(){
   const ae=document.activeElement;
   const fid=ae&&ae.id?ae.id:null;
@@ -1983,7 +2000,7 @@ function render(){
   const h=started?playerView():startView();
   const nb=(netDown&&started)?`<div class="netb">${esc(tr('reconnecting'))}</div>`:'';
   const menuHtml=(started&&net.st==='ok'&&S.p&&S.p!=='lobby')?menuFab()+(showMenu?menuSheet():''):'';
-  const html=`<div class="p">${nb}${menuHtml}${h}</div>`;
+  const html=`<div class="p">${nb}${menuHtml}${h}${localHostMode&&started?'<div id="hostMusic"></div>':''}</div>`;
   if(html!==last){
     last=html;app.innerHTML=html;
     if(fid){
@@ -1991,6 +2008,7 @@ function render(){
       if(el){el.focus();if(s0!==null&&typeof el.setSelectionRange==='function')try{el.setSelectionRange(s0,s1)}catch(e){}}
     }
   }
+  updateClock();window.quizMusic?.(localHostMode&&started?S.p:'',S.paused,lang,false);
 }
 function initCast(){
   if(!window.__castAvail)return;
